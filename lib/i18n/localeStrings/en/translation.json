@@ -169,7 +169,7 @@
     "not_found_local": "\"{{query}}\" not found in your local catalog. Try searching our cloud database.",
     "not_found": "\"{{query}}\" not found.",
     "recommended_searches": "Recommended searches",
-    "placeholder": "Search by planet, object,..",
+    "placeholder": "Search by planet, object,...",
     "hint": "Type at least {{count}} characters",
     "unavailable": "Search is unavailable"
   },
