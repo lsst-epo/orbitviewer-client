@@ -422,6 +422,7 @@
   }
 
   .shifted {
+    bottom: calc(var(--panel-dock-peek) + var(--site-margin-small));
     left: var(--site-margin-small);
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FunctionComponent } from "react";
+import clsx from "clsx/lite";
 import useClientTranslation from "@/lib/i18n/client";
 import { useSceneControls, type ZoomDirection } from "@/contexts/SceneControls";
 import Icon, { type IconName } from "@/components/atoms/Icon";
@@ -40,7 +41,16 @@ const ZoomButton: FunctionComponent<{
   );
 };
 
-const MapControls: FunctionComponent<{ locale: string }> = ({ locale }) => {
+interface MapControlsProps {
+  locale: string;
+  /** The object detail is open, so on a phone the stack clears it. */
+  shifted?: boolean;
+}
+
+const MapControls: FunctionComponent<MapControlsProps> = ({
+  locale,
+  shifted = false,
+}) => {
   const { t } = useClientTranslation(locale);
   const { recenter } = useSceneControls();
   const [fullscreen, setFullscreen] = useState(false);
@@ -60,7 +70,7 @@ const MapControls: FunctionComponent<{ locale: string }> = ({ locale }) => {
 
   return (
     <div
-      className={styles.controls}
+      className={clsx(styles.controls, shifted && styles.shifted)}
       role="group"
       aria-label={t("mapcontrols.aria")}
       data-wizard-step="mapcontrols"

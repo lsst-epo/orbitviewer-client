@@ -25,7 +25,9 @@ under it that makes the mark and the rail read as one panel.
 The edge is `gradient_border` — a masked 1px border, brighter at the top.
 
 On narrow viewports the toolbar becomes a bottom bar spanning the width,
-keeping the glass.
+keeping the glass. It is hidden there while an object is open. The object
+detail takes the bottom of the screen, and the legacy hides the toolbar in the
+same case.
 
 ## The panel is a sibling, not a child
 

@@ -7,6 +7,7 @@ import {
   type FunctionComponent,
   type PropsWithChildren,
 } from "react";
+import clsx from "clsx/lite";
 import { usePathname } from "@/lib/i18n/navigation";
 import { useExplorer } from "@/contexts/Explorer";
 import { useSolarData } from "@/contexts/SolarData";
@@ -239,7 +240,9 @@ const Explorer: FunctionComponent<PropsWithChildren<ExplorerProps>> = ({
           <ExplorerPanels locale={locale} />
           <ObjectLayer locale={locale} />
 
-          <div className={styles.hud}>
+          <div
+            className={clsx(styles.hud, params.object && styles.besideDetail)}
+          >
             <DatasetStatus locale={locale} selected={params.object} />
           </div>
 
@@ -249,7 +252,7 @@ const Explorer: FunctionComponent<PropsWithChildren<ExplorerProps>> = ({
 
       {children}
 
-      <MapControls locale={locale} />
+      <MapControls locale={locale} shifted={!tour && Boolean(params.object)} />
 
       <DatasetLoader locale={locale} />
     </>
