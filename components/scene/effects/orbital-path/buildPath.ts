@@ -113,29 +113,33 @@ export function buildOrbitPath(
   return { points: curve.getPoints(segments), startDistance };
 }
 
-/** Fraction of the orbit's own size used as the framing radius. */
-const ORBIT_FRAMING = 0.45;
-
 /** How much of an unbound orbit to frame, in perihelion distances. */
-const OPEN_FRAMING_Q = 12;
+const OPEN_FRAMING_Q = 5.4;
 
 export interface OrbitFraming {
   /** Pivot in scene units. */
   position: Vector3;
   /** Framing radius in scene units. */
   radius: number;
+  framing: "orbit";
 }
 
 export function orbitFraming(el: OrbitElements): OrbitFraming {
   if (el.type === OrbitType.Elliptical && el.a > 0) {
+    // Half the diagonal of the ellipse's bounding box, as the legacy measures
+    // it. See README.
+    const radius = el.a * Math.sqrt(2 - el.e * el.e);
+
     return {
       position: getCartesianCoordinates(Math.PI, el.a * el.e, el),
-      radius: el.a * PLANET_SCALE * ORBIT_FRAMING,
+      radius: radius * PLANET_SCALE,
+      framing: "orbit",
     };
   }
 
   return {
     position: new Vector3(0, 0, 0),
-    radius: Math.max(el.q, 0.1) * OPEN_FRAMING_Q * PLANET_SCALE * ORBIT_FRAMING,
+    radius: Math.max(el.q, 0.1) * OPEN_FRAMING_Q * PLANET_SCALE,
+    framing: "orbit",
   };
 }
