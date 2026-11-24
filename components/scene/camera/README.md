@@ -148,15 +148,31 @@ evidence.
 Damping gives the drift the legacy applied by lerping toward its target every
 frame.
 
+## The orbit framing is shifted off the panel
+
+When a target is framed on its orbit, the view is shifted by one framing radius
+so the orbit clears the detail panel — right on desktop, up on mobile. This is
+the legacy's `offsetOrbit`, eased in and out at the follow rate.
+
+**It is a lens shift (`setViewOffset`), not a camera move.** The legacy
+translates the camera sideways after the controls update and back before the
+next one. That cannot work here: drei's `<Html>` labels project themselves at
+priority 0, before this component runs at `CAMERA_PRIORITY`, so they would
+always see the unshifted camera and drift off their bodies by the whole
+offset. Shifting the projection leaves the camera where OrbitControls put it,
+so labels, picking and the controls all agree regardless of order. At the
+pivot's depth it matches the legacy's translation exactly.
+
 ## Scale notes
 
 - Distances are scene units, where 1000 units = 1 AU.
 - `CAMERA_CLIP` spans 0.01 to ~8,000,000, far too wide for a 32-bit depth
   buffer. The logarithmic depth buffer on the `<Canvas>` is what makes the
   range usable; removing it brings back z-fighting across the whole scene.
-- `FRAMING` is relative to the body's own radius, ported from the legacy's
-  locked-object distance, so a planet and a kilometre-wide asteroid fill a
-  comparable part of the screen.
+- `FRAMING` multiplies the target's framing radius — the body's own in object
+  view, the orbit's in orbit view. Both sets of multiples are the legacy's
+  (`lockedObjectDistance` and `lockedOrbitDistance`), so a planet and a
+  kilometre-wide asteroid fill a comparable part of the screen.
 - `ZOOM_SPEED` ramps over the same 0–10,000 unit span the legacy used. A fixed
   step crawls at the edge of the system and overshoots near a planet.
 

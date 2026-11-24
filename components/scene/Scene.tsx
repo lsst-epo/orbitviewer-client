@@ -127,7 +127,11 @@ const Scene: FunctionComponent = () => {
 
   const focusTarget = useRef<CameraTarget | null>(null);
   if ((focused || focusedSun) && !focusTarget.current) {
-    focusTarget.current = { position: new Vector3(), radius: 1 };
+    focusTarget.current = {
+      position: new Vector3(),
+      radius: 1,
+      framing: "object",
+    };
   }
 
   useEffect(() => {

@@ -127,9 +127,13 @@ for centuries at 400 AU and crosses perihelion in days.
 than the body, and it does so from the elements directly. Two reasons: the
 camera need not wait for the trace to finish, and the two cannot disagree.
 
-`ORBIT_FRAMING` is a fraction of the orbit's own size. `OPEN_FRAMING_Q` frames
-an unbound orbit in perihelion distances instead — its arc runs out to 500 AU,
-but the part worth looking at is the turn around the Sun.
+A closed orbit's framing radius is half its bounding box's diagonal, which is
+what the legacy measures off its traced path. For an ellipse that is exactly
+`a·√(2 − e²)` whatever its orientation — the semi-axes are perpendicular unit
+directions scaled by `a` and `b` — so it needs neither the trace nor the
+angles. `OPEN_FRAMING_Q` frames an unbound orbit in perihelion distances
+instead — its arc runs out to 500 AU, but the part worth looking at is the turn
+around the Sun.
 
 ## Geometry is memoised on the elements
 

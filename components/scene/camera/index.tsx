@@ -11,7 +11,7 @@ import {
 import { useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { Vector3 } from "three";
+import { MathUtils, PerspectiveCamera, Vector2, Vector3 } from "three";
 import { lerp } from "@/lib/math";
 import { useSceneControls } from "@/contexts/SceneControls";
 
@@ -41,11 +41,28 @@ export const CAMERA_PRIORITY = 0.5;
 /** Midpoint of the object's near/far framing range. */
 const DEFAULT_TARGET_ZOOM = 0.5;
 
-/** Viewing distance as a multiple of the body's own radius. */
+/** Viewing distance as a multiple of the target's framing radius. */
 const FRAMING = {
-  desktop: { min: 3, max: 8 },
-  mobile: { min: 5, max: 15 },
+  object: {
+    desktop: { min: 3, max: 8 },
+    mobile: { min: 5, max: 15 },
+  },
+  orbit: {
+    desktop: { min: 2, max: 10 },
+    mobile: { min: 5, max: 15 },
+  },
 };
+
+/**
+ * Sideways shift of an orbit framing, in framing radii along the camera's own
+ * axes, so the orbit clears the detail panel. See README.
+ */
+const ORBIT_OFFSET = {
+  desktop: new Vector2(-1, 0),
+  mobile: new Vector2(0, -1),
+};
+
+const MOBILE_MAX_WIDTH = 768;
 
 /** Below this distance from the target, user control is handed back. */
 const ARRIVAL_THRESHOLD = 0.5;
@@ -64,8 +81,10 @@ const RECENTER_THRESHOLD = 1;
 export interface CameraTarget {
   /** Live world position. Written every frame by the focused body. */
   position: Vector3;
-  /** Body radius in scene units, used to frame the shot. */
+  /** Framing radius in scene units: the body's own, or its orbit's. */
   radius: number;
+  /** Fly up to the body itself, or stand back to show its whole orbit. */
+  framing: "object" | "orbit";
 }
 
 export interface CameraProps {
@@ -86,6 +105,41 @@ const zoomStep = (distance: number): number =>
     Math.min(Math.max(distance / ZOOM_RAMP, 0), 1)
   );
 
+/** Below this many scene units the shift is dropped rather than eased. */
+const SHIFT_EPSILON = 0.01;
+
+/**
+ * Shifts the view as if the camera had moved `shift` scene units along its own
+ * x/y axes, measured at the pivot's depth. A lens shift rather than a real move
+ * -- see README, "The orbit framing is shifted off the panel".
+ */
+const applyShift = (
+  camera: PerspectiveCamera,
+  pivot: Vector3,
+  shift: Vector2,
+  size: { width: number; height: number }
+): void => {
+  if (shift.lengthSq() < SHIFT_EPSILON ** 2) {
+    shift.set(0, 0);
+    if (camera.view?.enabled) camera.clearViewOffset();
+    return;
+  }
+
+  const halfHeight =
+    camera.position.distanceTo(pivot) *
+    Math.tan(MathUtils.degToRad(camera.fov / 2));
+  const halfWidth = halfHeight * camera.aspect;
+
+  camera.setViewOffset(
+    size.width,
+    size.height,
+    (shift.x / halfWidth) * (size.width / 2),
+    (-shift.y / halfHeight) * (size.height / 2),
+    size.width,
+    size.height
+  );
+};
+
 /** drei only updates the controls while they are enabled -- see README. */
 const driveControls = (controls: OrbitControlsImpl): void => {
   if (!controls.enabled) controls.update();
@@ -104,6 +158,10 @@ const Camera: FunctionComponent<CameraProps> = ({
   const hasLeftLanding = useRef(!landing);
 
   const offset = useMemo(() => new Vector3(), []);
+
+  /** Shift currently applied to the view, in scene units, eased. */
+  const appliedShift = useMemo(() => new Vector2(), []);
+  const desiredShift = useMemo(() => new Vector2(), []);
 
   /** Whether this target has had its distance ceiling collapsed. See README. */
   const framedTarget = useRef<CameraTarget | null>(null);
@@ -129,6 +187,7 @@ const Camera: FunctionComponent<CameraProps> = ({
     if (!controls) return;
 
     const target = targetRef?.current ?? null;
+    const viewport = size.width <= MOBILE_MAX_WIDTH ? "mobile" : "desktop";
 
     if (recenterRef.current && target) recenterRef.current = false;
 
@@ -169,7 +228,7 @@ const Camera: FunctionComponent<CameraProps> = ({
         );
       }
 
-      const framing = size.width <= 768 ? FRAMING.mobile : FRAMING.desktop;
+      const framing = FRAMING[target.framing][viewport];
       const near = target.radius * framing.min;
       const far = target.radius * framing.max;
       const distance = lerp(near, far, 1 - DEFAULT_TARGET_ZOOM);
@@ -212,6 +271,19 @@ const Camera: FunctionComponent<CameraProps> = ({
       controls.enabled = enabled;
       driveControls(controls);
     }
+
+    if (target?.framing === "orbit") {
+      desiredShift.copy(ORBIT_OFFSET[viewport]).multiplyScalar(target.radius);
+    } else {
+      desiredShift.set(0, 0);
+    }
+    appliedShift.lerp(desiredShift, FOLLOW_EASING);
+    applyShift(
+      camera as PerspectiveCamera,
+      controls.target,
+      appliedShift,
+      size
+    );
   }, CAMERA_PRIORITY);
 
   return (
