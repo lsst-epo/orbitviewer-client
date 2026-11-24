@@ -189,13 +189,49 @@
     right: 0;
   }
 
+  /* The section becomes a transparent, full-screen scroller and the body is
+     the card, parked below the scene until scrolled. See README. */
   .dock {
-    top: auto;
-    left: 0;
+    inset: 0;
     width: 100%;
     max-width: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: none;
+    background: none;
     border: 0;
+    backdrop-filter: none;
+    transform: translateY(100%);
+  }
+
+  .dock.open {
+    transform: translateY(0);
+  }
+
+  .dock .body {
+    position: relative;
+    flex: none;
+    min-height: var(--panel-dock-peek);
+    margin-top: calc(100svh - var(--panel-dock-peek));
+    overflow: visible;
+    pointer-events: auto;
+    background: var(--surface-glass);
     border-radius: var(--corner-large) var(--corner-large) 0 0;
-    transform: translateX(-100%);
+    backdrop-filter: blur(var(--backdrop-blur));
+  }
+
+  /* The legacy card's glass edge, brightest along the top. */
+  .dock .body::before {
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    pointer-events: none;
+    content: "";
+    background: var(--surface-glass-edge);
+    border-radius: inherit;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
   }
 }

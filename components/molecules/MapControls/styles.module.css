@@ -62,4 +62,11 @@
         var(--site-margin-small)
     );
   }
+
+  .shifted {
+    bottom: calc(
+      var(--panel-dock-peek) + var(--timemachine-height) + 2 *
+        var(--site-margin-small)
+    );
+  }
 }

@@ -12,6 +12,12 @@
   pointer-events: none;
 }
 
+@media (width <= 768px) {
+  .besideDetail {
+    visibility: hidden;
+  }
+}
+
 .meta {
   margin: 0;
   font-size: 0.8125rem;

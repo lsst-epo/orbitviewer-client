@@ -129,9 +129,20 @@ outside, or Escape.
   room for it below.
 - `wide` means nothing there — the panel is already full width, and it keeps
   the full height it would have had.
-- Neither floating variant floats: the legacy sends the card back to
-  `inset: 0` below `medium`, close button and all, and the dock drops the same
-  insets and fills the width.
+- The filters card does not float: the legacy sends it back to `inset: 0`
+  below `medium`, close button and all.
+- **The dock becomes a bottom sheet.** The section turns into a transparent,
+  full-screen scroller with `pointer-events: none`, and its body is the card,
+  pushed down so only `--panel-dock-peek` (the legacy's 30svh) shows. Scrolling
+  the card brings it up over the scene, as the legacy's scrolling page does.
+  Taps on the visible scene fall through to the canvas, and a drag that starts
+  on the card scrolls the sheet. The card is the legacy's frozen glass with its
+  gradient edge, as on the time machine, so it reads against a dark scene.
+
+  Anything that has to clear the card (the time machine, the map controls) is
+  positioned from `--panel-dock-peek`, so the three cannot drift apart. The
+  toolbar and the object count are hidden while it is open, as the legacy
+  hides them; they would otherwise show through the card's glass.
 
 ## Sizing
 

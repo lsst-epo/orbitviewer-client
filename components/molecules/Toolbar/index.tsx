@@ -30,7 +30,10 @@ const Toolbar: FunctionComponent<ToolbarProps> = ({ locale }) => {
   const { params, togglePanel } = useExplorer();
 
   return (
-    <nav className={styles.toolbar} aria-label={t("toolbar.aria")}>
+    <nav
+      className={clsx(styles.toolbar, params.object && styles.besideDetail)}
+      aria-label={t("toolbar.aria")}
+    >
       <div className={styles.head} aria-hidden="true" />
 
       <ul className={styles.list} data-wizard-step="toolbar">

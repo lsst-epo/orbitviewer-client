@@ -110,6 +110,12 @@
     width: auto;
   }
 
+  /* The object detail takes the bottom of the screen; the legacy hides the
+     toolbar there too. */
+  .besideDetail {
+    visibility: hidden;
+  }
+
   .head {
     display: none;
   }

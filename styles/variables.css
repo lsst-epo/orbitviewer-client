@@ -83,6 +83,9 @@
   --panel-width: 26.25rem;
   --panel-width-detail: 38.75rem;
   --panel-dock-top: calc(var(--site-margin-large) + 3.5rem);
+
+  /* How much of a phone screen the object detail takes before it is scrolled. */
+  --panel-dock-peek: 30svh;
   --object-grid-frame-small: 75;
   --object-grid-frame-large: 60;
   --surface-glass:
