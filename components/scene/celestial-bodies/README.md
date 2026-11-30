@@ -143,6 +143,10 @@ legacy authors them in px and converts on the way out, so the legacy site
 scales them with the root font. Its own caption style is commented out there,
 so the label inherits the body text.
 
+Without `onSelect` the label is a `<span>` that only names the body: no pointer
+events, hover style or tab stop. A disabled button would still be announced as
+a control.
+
 ## Rings
 
 The ring is a `.glb`, not three's `ringGeometry`, **because of the UVs**. The

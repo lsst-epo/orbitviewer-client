@@ -14,6 +14,8 @@ import { matchesFilters, type ObjectFilters } from "@/lib/solar/filters";
 import { ALL_CATEGORIES } from "@/lib/solar/categoryLabels";
 import { PlanetRadiusMap, isPlanetId } from "@/lib/solar/planets";
 import { viewFor } from "@/lib/explorer/searchParams";
+import { isTourPath } from "@/lib/tours";
+import { usePathname } from "@/lib/i18n/navigation";
 import type { PerturbationContext } from "@/lib/solar/orbits";
 import type { OrbitElements } from "@/lib/solar/types";
 import { useSolarClock } from "@/contexts/SolarClock";
@@ -65,6 +67,9 @@ const Scene: FunctionComponent = () => {
     elements: craftElements,
   } = useExplorer();
   const { elements: mpcElements, quality, datasetQuality } = useSolarData();
+
+  // A tour owns the focus, so nothing in the scene may take it.
+  const onSelect = isTourPath(usePathname()) ? undefined : openObject;
 
   const cloudsMap = useEarthClouds(quality);
 
@@ -272,11 +277,11 @@ const Scene: FunctionComponent = () => {
                     category={elements.category}
                     color={categoryColor.get(elements.category) ?? null}
                     radius={radiusKm * KM2AU * PLANET_SCALE * BODY_RADIUS_SCALE}
-                    onSelect={openObject}
+                    onSelect={onSelect}
                   />
                 )
               }
-              onClick={openObject}
+              onClick={onSelect}
             />
           </group>
         );
@@ -315,11 +320,11 @@ const Scene: FunctionComponent = () => {
                     category={category}
                     color={color}
                     radius={CATALOGUE_RADIUS}
-                    onSelect={openObject}
+                    onSelect={onSelect}
                   />
                 )
               }
-              onClick={openObject}
+              onClick={onSelect}
             />
           </group>
         );

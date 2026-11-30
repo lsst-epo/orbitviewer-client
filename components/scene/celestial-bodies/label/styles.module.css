@@ -11,11 +11,15 @@
   font-family: var(--font-stack);
   font-size: 1rem;
   line-height: 1.5;
-  pointer-events: auto;
-  cursor: pointer;
+  user-select: none;
   background: none;
   border: 0;
   transform: translate(calc(-1 * var(--pointer-size) / 2), -50%);
+}
+
+.selectable {
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .chip {
@@ -50,7 +54,7 @@
   text-transform: capitalize;
 }
 
-.pointer:hover .text {
+.selectable:hover .text {
   color: var(--color-black);
   text-shadow: none;
   background: var(--pointer-color);
