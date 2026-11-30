@@ -36,12 +36,12 @@ const Toolbar: FunctionComponent<ToolbarProps> = ({ locale }) => {
     >
       <div className={styles.head} aria-hidden="true" />
 
-      <ul className={styles.list} data-wizard-step="toolbar">
+      <ul className={styles.list}>
         {PANEL_ITEMS.map(({ panel, icon, labelKey }) => {
           const active = params.panel === panel;
 
           return (
-            <li key={panel} className={styles.item}>
+            <li key={panel} className={styles.item} data-wizard-step="toolbar">
               <button
                 type="button"
                 className={clsx(styles.link, active && styles.active)}

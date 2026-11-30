@@ -139,8 +139,7 @@
 
 .copy:hover:not(:disabled),
 .download:hover:not(:disabled) {
-  background-color: var(--color-turquoise-100);
-  border-color: var(--color-turquoise-100);
+  color: var(--color-button-text-hover);
 }
 
 .copy svg,

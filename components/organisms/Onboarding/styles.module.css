@@ -160,8 +160,8 @@
 
 .launchRecommended:hover,
 .primary:hover {
-  background-color: var(--color-turquoise-100);
-  border-color: var(--color-turquoise-100);
+  color: var(--color-button-text-hover);
+  background-color: var(--color-turquoise-600);
 }
 
 .footnote {
