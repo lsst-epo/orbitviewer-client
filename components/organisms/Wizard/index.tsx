@@ -4,9 +4,12 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
+  useRef,
   useState,
   type CSSProperties,
   type FunctionComponent,
+  type TransitionEvent,
 } from "react";
 import clsx from "clsx/lite";
 import useClientTranslation from "@/lib/i18n/client";
@@ -18,26 +21,94 @@ const STORAGE_KEY = "wizardSkipped";
 /** Padding around the spotlit element, in px. Ported from the legacy. */
 const SPOTLIGHT_INSET = 6;
 
+/**
+ * Longest wait for a fade's `transitionend`. Well past the durations in the
+ * stylesheet: the scene can delay a transition's start by several frames.
+ */
+const FADE_TIMEOUT_MS = 1000;
+
+/** Where the card sits relative to the spotlight. Phones override this. */
+type Placement = "beside" | "above" | "aboveEnd" | "belowEnd";
+
 interface Step {
-  /** Matches `data-wizard-step` in the chrome. */
+  /**
+   * Matches `data-wizard-step` in the chrome. Several elements may share one
+   * value; the spotlight covers them all.
+   */
   target: string;
   copyKey: string;
+  placement: Placement;
 }
 
 const STEPS: Array<Step> = [
-  { target: "toolbar", copyKey: "wizard.content.toolbar" },
-  { target: "timemachine", copyKey: "wizard.content.time_controls" },
-  { target: "mapcontrols", copyKey: "wizard.content.map_controls" },
-  { target: "navigation", copyKey: "wizard.content.share_menu" },
-  { target: "tours", copyKey: "wizard.content.guides" },
+  {
+    target: "toolbar",
+    copyKey: "wizard.content.toolbar",
+    placement: "beside",
+  },
+  {
+    target: "timemachine",
+    copyKey: "wizard.content.time_controls",
+    placement: "above",
+  },
+  {
+    target: "mapcontrols",
+    copyKey: "wizard.content.map_controls",
+    placement: "aboveEnd",
+  },
+  {
+    target: "navigation",
+    copyKey: "wizard.content.share_menu",
+    placement: "belowEnd",
+  },
+  {
+    target: "tours",
+    copyKey: "wizard.content.guides",
+    placement: "beside",
+  },
 ];
 
 interface Spotlight {
   top: number;
+  right: number;
+  bottom: number;
   left: number;
-  width: number;
-  height: number;
 }
+
+interface Layout {
+  spotlight: Spotlight | null;
+  cardHeight: number;
+}
+
+const targetsOf = (step: Step): Array<Element> =>
+  Array.from(document.querySelectorAll(`[data-wizard-step="${step.target}"]`));
+
+const spotlightOf = (step: Step): Spotlight | null => {
+  const rects = targetsOf(step).map((element) =>
+    element.getBoundingClientRect()
+  );
+
+  if (!rects.length) return null;
+
+  return {
+    top: Math.min(...rects.map(({ top }) => top)) - SPOTLIGHT_INSET,
+    right: Math.max(...rects.map(({ right }) => right)) + SPOTLIGHT_INSET,
+    bottom: Math.max(...rects.map(({ bottom }) => bottom)) + SPOTLIGHT_INSET,
+    left: Math.min(...rects.map(({ left }) => left)) - SPOTLIGHT_INSET,
+  };
+};
+
+const sameLayout = (a: Layout, b: Layout): boolean =>
+  a.cardHeight === b.cardHeight &&
+  a.spotlight?.top === b.spotlight?.top &&
+  a.spotlight?.right === b.spotlight?.right &&
+  a.spotlight?.bottom === b.spotlight?.bottom &&
+  a.spotlight?.left === b.spotlight?.left;
+
+const fadeTimeout = (): number =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+    ? 0
+    : FADE_TIMEOUT_MS;
 
 /** Whether the walkthrough has been dismissed before. */
 export const wizardDismissed = (): boolean => {
@@ -57,41 +128,84 @@ const Wizard: FunctionComponent<{
   const bodyId = useId();
 
   const [index, setIndex] = useState(0);
-  const [spotlight, setSpotlight] = useState<Spotlight | null>(null);
+  const [{ spotlight, cardHeight }, setLayout] = useState<Layout>({
+    spotlight: null,
+    cardHeight: 0,
+  });
+  const [changing, setChanging] = useState(false);
+  const [closing, setClosing] = useState(false);
+
+  const cardRef = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const faded = useRef<(() => void) | undefined>(undefined);
 
   const step = STEPS[index];
   const last = index === STEPS.length - 1;
 
-  const measure = useCallback(() => {
-    const element = document.querySelector(
-      `[data-wizard-step="${step.target}"]`
-    );
+  // Layout effect: the step's new copy and position must land in one paint.
+  useLayoutEffect(() => {
+    const measure = () => {
+      const next: Layout = {
+        spotlight: spotlightOf(step),
+        cardHeight: cardRef.current?.offsetHeight ?? 0,
+      };
 
-    if (!element) {
-      setSpotlight(null);
-      return;
-    }
+      setLayout((current) => (sameLayout(current, next) ? current : next));
+    };
 
-    const rect = element.getBoundingClientRect();
-
-    setSpotlight({
-      top: rect.top - SPOTLIGHT_INSET,
-      left: rect.left - SPOTLIGHT_INSET,
-      width: rect.width + SPOTLIGHT_INSET * 2,
-      height: rect.height + SPOTLIGHT_INSET * 2,
-    });
-  }, [step.target]);
-
-  useEffect(() => {
     measure();
 
-    // Re-measured on resize as well as on step change: the toolbar moves to the
-    // bottom below 768px, and the legacy's ResizeObserver watched only the
-    // element, so a layout change that moved it without resizing it was missed.
-    window.addEventListener("resize", measure);
+    const observer = new ResizeObserver(measure);
+    targetsOf(step).forEach((element) => observer.observe(element));
+    if (cardRef.current) observer.observe(cardRef.current);
 
-    return () => window.removeEventListener("resize", measure);
-  }, [measure]);
+    // A ResizeObserver misses a target that moves without changing size.
+    window.addEventListener("resize", measure);
+    document.addEventListener("transitionend", measure);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      document.removeEventListener("transitionend", measure);
+    };
+  }, [step]);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const finishFade = useCallback(() => {
+    clearTimeout(timer.current);
+
+    const action = faded.current;
+    faded.current = undefined;
+    action?.();
+  }, []);
+
+  const afterFade = useCallback(
+    (action: () => void) => {
+      clearTimeout(timer.current);
+      faded.current = action;
+      timer.current = setTimeout(finishFade, fadeTimeout());
+    },
+    [finishFade]
+  );
+
+  const goTo = (next: number) => {
+    if (changing || closing) return;
+
+    setChanging(true);
+    afterFade(() => {
+      setIndex(next);
+      setChanging(false);
+    });
+  };
+
+  const onFaded = (event: TransitionEvent<HTMLDivElement>) => {
+    const fading = closing ? event.currentTarget : cardRef.current;
+
+    if (event.target === fading && event.propertyName === "opacity") {
+      finishFade();
+    }
+  };
 
   const dismiss = useCallback(() => {
     try {
@@ -99,22 +213,40 @@ const Wizard: FunctionComponent<{
     } catch {
       // Non-fatal; it will just be offered again next time.
     }
-    onDismiss();
-  }, [onDismiss]);
+
+    setClosing(true);
+    afterFade(onDismiss);
+  }, [afterFade, onDismiss]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") dismiss();
+      if (event.key === "Escape" && !closing) dismiss();
     };
 
     document.addEventListener("keydown", onKeyDown);
 
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [dismiss]);
+  }, [dismiss, closing]);
 
   return (
     <div
-      className={styles.wizard}
+      className={clsx(
+        styles.wizard,
+        changing && styles.changing,
+        closing && styles.closing
+      )}
+      style={
+        spotlight
+          ? ({
+              "--spot-top": `${spotlight.top}px`,
+              "--spot-right": `${spotlight.right}px`,
+              "--spot-bottom": `${spotlight.bottom}px`,
+              "--spot-left": `${spotlight.left}px`,
+              "--card-height": `${cardHeight}px`,
+            } as CSSProperties)
+          : undefined
+      }
+      onTransitionEnd={onFaded}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -122,73 +254,25 @@ const Wizard: FunctionComponent<{
     >
       {spotlight && (
         <>
-          {/* Four panels around the cut-out rather than one box-shadow: the
-              shadow approach the legacy used still swallows pointer events
-              over the element it is meant to be revealing. */}
-          <div
-            className={styles.shade}
-            style={
-              {
-                inset: `0 0 auto 0`,
-                height: `${Math.max(spotlight.top, 0)}px`,
-              } as CSSProperties
-            }
-          />
-          <div
-            className={styles.shade}
-            style={
-              {
-                top: `${spotlight.top + spotlight.height}px`,
-                right: 0,
-                bottom: 0,
-                left: 0,
-              } as CSSProperties
-            }
-          />
-          <div
-            className={styles.shade}
-            style={
-              {
-                top: `${spotlight.top}px`,
-                left: 0,
-                width: `${Math.max(spotlight.left, 0)}px`,
-                height: `${spotlight.height}px`,
-              } as CSSProperties
-            }
-          />
-          <div
-            className={styles.shade}
-            style={
-              {
-                top: `${spotlight.top}px`,
-                right: 0,
-                left: `${spotlight.left + spotlight.width}px`,
-                height: `${spotlight.height}px`,
-              } as CSSProperties
-            }
-          />
+          {/* Four panels around the cut-out rather than the legacy's single
+              masked overlay: a mask still swallows pointer events over the
+              element it is meant to be revealing. */}
+          <div className={clsx(styles.shade, styles.shadeTop)} />
+          <div className={clsx(styles.shade, styles.shadeBottom)} />
+          <div className={clsx(styles.shade, styles.shadeLeft)} />
+          <div className={clsx(styles.shade, styles.shadeRight)} />
 
-          <div
-            className={styles.ring}
-            style={
-              {
-                top: `${spotlight.top}px`,
-                left: `${spotlight.left}px`,
-                width: `${spotlight.width}px`,
-                height: `${spotlight.height}px`,
-              } as CSSProperties
-            }
-            aria-hidden
-          />
+          <div className={styles.cover} aria-hidden />
+          <div className={styles.ring} aria-hidden />
         </>
       )}
 
       <div
+        ref={cardRef}
         className={clsx(
           styles.tooltip,
-          spotlight &&
-            spotlight.top + spotlight.height / 2 > window.innerHeight / 2 &&
-            styles.tooltipTop
+          spotlight && styles.anchored,
+          spotlight && styles[step.placement]
         )}
       >
         <div className={styles.head}>
@@ -217,7 +301,7 @@ const Wizard: FunctionComponent<{
             <button
               type="button"
               className={styles.ghost}
-              onClick={() => setIndex((current) => current - 1)}
+              onClick={() => goTo(index - 1)}
               disabled={index === 0}
             >
               <Icon name="chevronLeft" aria-hidden />
@@ -227,9 +311,7 @@ const Wizard: FunctionComponent<{
             <button
               type="button"
               className={styles.primary}
-              onClick={() =>
-                last ? dismiss() : setIndex((current) => current + 1)
-              }
+              onClick={() => (last ? dismiss() : goTo(index + 1))}
             >
               <span>
                 {last

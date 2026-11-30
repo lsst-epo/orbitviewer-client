@@ -7,26 +7,35 @@ in its order.
 Steps target elements by a `data-wizard-step` attribute, as the legacy did, so
 the chrome stays unaware of the wizard.
 
-## The cut-out is four panels, not a box-shadow
+## The cut-out is four panels, not one masked overlay
 
-The legacy darkened everything with one large `box-shadow` around the spotlit
-element. That **still swallows pointer events over the very element it is
-meant to be revealing** — the shadow is part of the overlay's own box.
+The legacy darkens the screen with one masked overlay. A mask hides pixels but
+not hit-testing, so it **still swallows pointer events over the very element it
+is meant to be revealing**.
 
-Four shades around the hole leave the hole genuinely open. The overlay itself
-catches nothing; the shades do the blocking.
+Four shades around the hole leave it genuinely open. The overlay itself catches
+nothing; the shades do the blocking.
 
-## It re-measures on resize, not only on step change
+## The card is placed from the measured spotlight
 
-The toolbar moves to the bottom below 768px. The legacy's `ResizeObserver`
-watched only the target element, so a layout change that **moved** it without
-resizing it was missed and the spotlight stayed where the element used to be.
+Each step names a placement, and the spotlight's edges reach the stylesheet as
+custom properties. The legacy used literal offsets per step, which only hold for
+its exact layout. At 768px and below, the card is centred above every target but
+the navigation, which it sits below.
 
-## The card flips to the opposite side
+Elements sharing a `data-wizard-step` value are spotlit together, which is how
+the first step covers three toolbar items and not Tours.
 
-Applied when the spotlight is in the lower half of the viewport, so the card
-never covers the thing it is describing. The legacy pinned it to the bottom and
-sat on top of the time machine for that whole step.
+## It re-measures when anything moves
+
+A `ResizeObserver` on the targets and card misses a target that moves without
+resizing, so window resizes and finished transitions also trigger a measurement.
+
+## Steps fade, and the fade ends before the swap
+
+The cut-out is covered while the spotlight moves. The swap waits for the card's
+`transitionend`: the scene can delay a transition's start, so a timer alone
+moves the card while it is still visible. The timer is only a fallback.
 
 ## Dismissal
 

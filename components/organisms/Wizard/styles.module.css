@@ -3,24 +3,77 @@
 /* The overlay itself catches nothing: the shades below do the blocking, and
    the cut-out is genuinely open. */
 .wizard {
+  --shade: rgb(var(--color-black-rgb) / 75%);
+
   position: fixed;
   inset: 0;
   z-index: var(--z-wizard);
   pointer-events: none;
+  animation: wizard-in 0.5s ease-out;
+}
+
+@keyframes wizard-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.closing {
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
 }
 
 .shade {
   position: fixed;
   pointer-events: auto;
-  background-color: rgb(var(--color-black-rgb) / 75%);
+  background-color: var(--shade);
+}
+
+.shadeTop {
+  inset: 0 0 auto;
+  height: max(var(--spot-top), 0px);
+}
+
+.shadeBottom {
+  inset: var(--spot-bottom) 0 0;
+}
+
+.shadeLeft {
+  top: var(--spot-top);
+  left: 0;
+  width: max(var(--spot-left), 0px);
+  height: calc(var(--spot-bottom) - var(--spot-top));
+}
+
+.shadeRight {
+  top: var(--spot-top);
+  right: 0;
+  left: var(--spot-right);
+  height: calc(var(--spot-bottom) - var(--spot-top));
+}
+
+.cover,
+.ring {
+  position: fixed;
+  top: var(--spot-top);
+  left: var(--spot-left);
+  width: calc(var(--spot-right) - var(--spot-left));
+  height: calc(var(--spot-bottom) - var(--spot-top));
+  pointer-events: none;
+}
+
+/* Fills the cut-out between steps, so it moves unseen. */
+.cover {
+  background-color: var(--shade);
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
 }
 
 .ring {
-  position: fixed;
-  pointer-events: none;
   border: 1px solid var(--color-turquoise-300);
   border-radius: var(--corner-medium);
   box-shadow: 0 0 0 1px rgb(var(--color-black-rgb) / 40%);
+  transition: opacity 0.5s ease-out;
 }
 
 .tooltip {
@@ -36,6 +89,70 @@
   border: 1px solid var(--color-border-strong);
   border-radius: var(--corner-large);
   transform: translateX(-50%);
+  transition: opacity 0.5s ease-out;
+}
+
+.changing .cover,
+.changing .ring,
+.changing .tooltip {
+  transition-duration: 0.3s;
+}
+
+.changing .cover {
+  opacity: 1;
+}
+
+.changing .ring,
+.changing .tooltip {
+  opacity: 0;
+}
+
+.closing .tooltip,
+.closing .shade {
+  pointer-events: none;
+}
+
+/* Every placement is clamped by the card's own height, so a short window
+   cannot push it off screen. */
+.anchored {
+  --card-gap: var(--site-margin-small);
+  --card-limit: calc(100% - var(--card-height) - var(--site-margin-xsmall));
+}
+
+.beside {
+  top: max(var(--site-margin-xsmall), min(var(--spot-top), var(--card-limit)));
+  bottom: auto;
+  left: calc(var(--spot-right) + var(--card-gap));
+  transform: none;
+}
+
+.above {
+  bottom: min(
+    calc(100% - var(--spot-top) + var(--card-gap)),
+    var(--card-limit)
+  );
+  left: calc((var(--spot-left) + var(--spot-right)) / 2);
+}
+
+.aboveEnd,
+.belowEnd {
+  --card-gap: 0.625rem;
+
+  right: calc(100% - var(--spot-right));
+  left: auto;
+  transform: none;
+}
+
+.aboveEnd {
+  bottom: min(
+    calc(100% - var(--spot-top) + var(--card-gap)),
+    var(--card-limit)
+  );
+}
+
+.belowEnd {
+  top: min(calc(var(--spot-bottom) + var(--card-gap)), var(--card-limit));
+  bottom: auto;
 }
 
 .head {
@@ -117,8 +234,7 @@
 }
 
 .primary:hover {
-  background-color: var(--color-turquoise-100);
-  border-color: var(--color-turquoise-100);
+  color: var(--color-button-text-hover);
 }
 
 .skip svg,
@@ -128,7 +244,22 @@
   height: 16px;
 }
 
-.tooltipTop {
-  top: var(--site-margin-large);
-  bottom: auto;
+/* The toolbar is a bottom bar here, so the card is centred above every target
+   but the navigation. */
+@media (width <= 768px) {
+  .anchored {
+    --card-gap: var(--site-margin-xsmall);
+
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .beside {
+    top: auto;
+    bottom: min(
+      calc(100% - var(--spot-top) + var(--card-gap)),
+      var(--card-limit)
+    );
+  }
 }
