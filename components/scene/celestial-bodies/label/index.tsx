@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type CSSProperties, type FunctionComponent } from "react";
+import clsx from "clsx/lite";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import { Group, Vector3 } from "three";
@@ -16,7 +17,8 @@ export interface BodyLabelProps {
   color?: string | null;
   /** Scene radius, so the label clears the body's disc. */
   radius: number;
-  onSelect: (id: string) => void;
+  /** Absent, the label only names the body and takes no input. */
+  onSelect?: (id: string) => void;
 }
 
 /** Extra clearance above the body, as a multiple of its radius. */
@@ -45,6 +47,21 @@ const BodyLabel: FunctionComponent<BodyLabelProps> = ({
     group.visible = world.current.sub(camera.position).dot(forward.current) > 0;
   });
 
+  const style = color
+    ? ({ "--pointer-color": color } as CSSProperties)
+    : undefined;
+
+  const content = (
+    <>
+      {category && (
+        <span className={styles.chip} aria-hidden>
+          <Icon name={category as IconName} className={styles.icon} />
+        </span>
+      )}
+      <span className={styles.text}>{name}</span>
+    </>
+  );
+
   return (
     <group ref={groupRef} position={[0, radius * OFFSET, 0]}>
       <Html
@@ -56,21 +73,20 @@ const BodyLabel: FunctionComponent<BodyLabelProps> = ({
         // Without this the label swallows orbit drags that pass across it.
         pointerEvents="none"
       >
-        <button
-          type="button"
-          className={styles.pointer}
-          style={
-            color ? ({ "--pointer-color": color } as CSSProperties) : undefined
-          }
-          onClick={() => onSelect(id)}
-        >
-          {category && (
-            <span className={styles.chip} aria-hidden>
-              <Icon name={category as IconName} className={styles.icon} />
-            </span>
-          )}
-          <span className={styles.text}>{name}</span>
-        </button>
+        {onSelect ? (
+          <button
+            type="button"
+            className={clsx(styles.pointer, styles.selectable)}
+            style={style}
+            onClick={() => onSelect(id)}
+          >
+            {content}
+          </button>
+        ) : (
+          <span className={styles.pointer} style={style}>
+            {content}
+          </span>
+        )}
       </Html>
     </group>
   );

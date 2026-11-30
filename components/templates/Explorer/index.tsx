@@ -29,7 +29,7 @@ import PerformanceModal from "@/components/organisms/PerformanceModal";
 import Wizard, { wizardDismissed } from "@/components/organisms/Wizard";
 import { FADE_IN_SECONDS } from "@/components/scene/effects/solar-particles";
 import { hasStoredQuality } from "@/lib/solar/quality";
-import type { TourSummary } from "@/lib/tours";
+import { isTourPath, type TourSummary } from "@/lib/tours";
 import { ALL_CATEGORIES } from "@/lib/solar/categoryLabels";
 import Chrome from "@/components/organisms/Chrome";
 import styles from "./styles.module.css";
@@ -226,7 +226,7 @@ const Explorer: FunctionComponent<PropsWithChildren<ExplorerProps>> = ({
   // Read from the path, not from `children`: a layout always receives the
   // page element, so children is truthy on /explorer too. Same check Viewer
   // makes for the splash.
-  const tour = usePathname().startsWith("/guided-experiences/");
+  const tour = isTourPath(usePathname());
 
   return (
     <>

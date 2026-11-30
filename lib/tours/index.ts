@@ -29,6 +29,10 @@ export const difficultyKey = (complexity?: number | null): string => {
   return "guides.difficulty.hard";
 };
 
+/** Takes a locale-less pathname, as `@/lib/i18n/navigation` returns it. */
+export const isTourPath = (pathname: string): boolean =>
+  pathname.startsWith("/guided-experiences/");
+
 /** Drops the nulls Craft's matrix type allows. */
 export const slidesOf = (tour: Tour): Array<Slide> =>
   (tour.flexible ?? []).filter((slide): slide is Slide => slide !== null);

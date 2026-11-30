@@ -49,6 +49,11 @@ effect — would paint the chrome for one frame before hiding it.
 **Recentre and zoom sit outside that switch.** They are how a reader looks
 around whatever a tour slide has framed, so they belong in both modes.
 
+**Nothing in the scene can be selected during a tour.** The slide decides what
+is focused, so `Scene` hands labels and bodies no select handler there. The
+labels stay for context. The legacy leaves them clickable, and a click leaves
+the tour.
+
 `Chrome` — the navigation and the share dialog — is also present during a
 tour: a reader still needs a way out and a language switch. The two are one
 component because the menu owns the share trigger and both need the data
