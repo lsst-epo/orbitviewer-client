@@ -75,7 +75,7 @@ const Sun: FunctionComponent<SunProps> = ({ scale = 1 }) => {
   }, [blockMaterial]);
 
   useEffect(() => {
-    haloRef.current?.layers.set(FIRE_LAYER);
+    haloRef.current?.layers.enable(FIRE_LAYER);
   }, []);
 
   useFrame(() => {

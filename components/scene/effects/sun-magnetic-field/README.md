@@ -6,6 +6,8 @@ app.
 Field lines are arcs between two random points on the surface, bowed outward
 along the surface normals: control points are lifted off along each normal,
 with a shared midpoint pushed further out so the arc bows away from the sun.
+Both use the same scaled normals (5–10% of the radius), which keeps the arcs
+close to the surface.
 Each arc is sampled into a few points, and **every sample becomes one
 instance**; the vertex shader then displaces each instance through 4D curl
 noise, so the arcs writhe rather than sitting still.

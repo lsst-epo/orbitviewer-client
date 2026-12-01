@@ -6,6 +6,8 @@ out vec3 vPosition;
 
 uniform highp float time;
 
+#include <common>
+#include <logdepthbuf_pars_vertex>
 #include <fresnel_pars_vert>
 
 #include <curl4D>
@@ -26,4 +28,6 @@ void main() {
 
   vec4 transformed = modelViewMatrix * vec4(pos, 1.0);
   gl_Position = projectionMatrix * transformed;
+
+  #include <logdepthbuf_vertex>
 }
