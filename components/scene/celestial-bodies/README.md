@@ -177,12 +177,12 @@ Three pieces share one shader: the body, a halo (the same shader with `HALO`
 defined, displacing vertices through curl noise and rendering only the fresnel
 rim), and the magnetic field lines.
 
-The halo and field lines belong to the compositor's fire pass and sit on
-`FIRE_LAYER`, so the main camera never draws them un-blurred. The body itself
-is present in **both** passes — lit normally in one, black in the other — so
-its disc occludes the halo rather than letting it bleed through. The
-compositor discovers all of this through `userData` rather than by reference,
-which keeps it independent of how the sun is assembled.
+The halo is drawn in the main, glow and fire passes. The field lines sit on
+`FIRE_LAYER` alone, so the main camera never draws them un-blurred. The body
+is lit normally in the main pass and black in the fire pass, where its disc
+occludes what is behind it but not what is in front. The compositor discovers
+all of this through `userData` rather than by reference, which keeps it
+independent of how the sun is assembled.
 
 The halo's rim is twice as wide as the body's.
 

@@ -5,6 +5,7 @@ uniform vec3 color2;
 
 uniform highp float time;
 
+#include <logdepthbuf_pars_fragment>
 #include <fresnel_pars_frag>
 
 #include <glow_pars_frag>
@@ -14,6 +15,8 @@ uniform highp float time;
 // #include <curl4D>
 
 void main() {
+  #include <logdepthbuf_fragment>
+
   vec4 color = vec4(color2, 1.0);
 
   float fresnelTerm = getFresnelTerm();

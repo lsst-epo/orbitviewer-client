@@ -39,24 +39,37 @@ back afterwards. Reparenting objects React owns would fight the reconciler, so
 this switches the **camera's layer mask** instead:
 
 - `DEFAULT_LAYER` (0) is everything the main pass draws, three's default.
-- `FIRE_LAYER` (1) holds the sun's halo and magnetic field. They are invisible
-  to the main camera and drawn only when the compositor switches over, so they
-  never appear un-blurred.
+- `FIRE_LAYER` (1) is what the fire pass draws: the sun's body, halo and
+  magnetic field.
 
-The sun's own body is on **both** layers, and swaps to an opaque black
-material during the fire pass so its disc occludes the halo behind it rather
-than letting it bleed through. That contract is carried in `userData` rather
+Only the magnetic field is limited to `FIRE_LAYER`, so it never appears
+un-blurred. The halo is on **both** layers: the legacy draws it in the scene
+and glow passes as well, because its `prepareForSceneRender` restores any mesh
+that was visible on the previous frame, and that is most of the sun's glow.
+
+The sun's own body is on both layers too, and swaps to an opaque black
+material during the fire pass so its disc occludes what is behind it. What is
+in front of the disc, the halo's inner rim and any arc crossing it, must still
+show. The occluder is a built-in material and writes logarithmic depth, so
+**every shader in the fire pass needs the `logdepthbuf` chunks**; without them
+the disc hides everything in front of it as well. That contract is carried in `userData` rather
 than by reference, which keeps the compositor independent of how the sun is
 assembled.
 
-The fire pass keeps its own fixed blur settings rather than the tier's, as the
-legacy does, so the plasma looks the same on every machine.
+The fire pass keeps its own fixed blur settings rather than the tier's, so the
+plasma is blurred the same on every machine. The legacy changes them with the
+tier.
 
 ## The glow pass hides what cannot contribute
 
 `prepareForGlowRender` switches every glow-capable mesh into glow mode and
 hides the rest; `prepareForSceneRender` puts it all back. Previous visibility
 has to be stashed, since the pass is destructive to it.
+
+**Glow mode stays on through the fire pass.** Between the two, only visibility
+is restored (`restoreVisibility`); the uniforms are cleared at the start of the
+next frame. The legacy does the same, and it is what draws the halo at bloom
+brightness in the fire pass.
 
 Two details that look like bugs and are not:
 

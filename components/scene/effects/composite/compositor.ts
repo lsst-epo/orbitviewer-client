@@ -171,16 +171,27 @@ export class Compositor {
 
   /** Restores normal rendering: every mesh visible as it was, glow off. */
   private prepareForSceneRender(scene: Scene): void {
+    this.restoreVisibility(scene);
+
     scene.traverse((object) => {
       const mesh = object as Mesh;
-      if (!(mesh as unknown as { isMesh?: boolean }).isMesh) return;
+      if (!mesh.isMesh) return;
 
-      if (!mesh.visible && mesh.userData.wasVisible) mesh.visible = true;
       mesh.userData.wasVisible = mesh.visible;
 
       if (mesh.visible) {
         setGlowUniform(mesh.material as GlowCapableMaterial, false);
       }
+    });
+  }
+
+  /** Shows the meshes the glow pass hid. */
+  private restoreVisibility(scene: Scene): void {
+    scene.traverse((object) => {
+      const mesh = object as Mesh;
+      if (!mesh.isMesh) return;
+
+      if (!mesh.visible && mesh.userData.wasVisible) mesh.visible = true;
     });
   }
 
@@ -224,7 +235,8 @@ export class Compositor {
 
       this.glowBlur.render(this.renderer);
 
-      this.prepareForSceneRender(scene);
+      // Glow mode stays on: the fire pass draws the halo at bloom brightness.
+      this.restoreVisibility(scene);
     }
 
     const fire = this.renderFirePass(scene, camera);

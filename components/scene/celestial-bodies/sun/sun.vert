@@ -1,6 +1,8 @@
 out vec2 vUv;
 precision highp float;
 
+#include <common>
+#include <logdepthbuf_pars_vertex>
 #include <fresnel_pars_vert>
 
 #ifdef HALO
@@ -23,4 +25,6 @@ void main() {
     #include <fresnel_vert>
 
     gl_Position = projectionMatrix * transformed;
+
+    #include <logdepthbuf_vertex>
 }

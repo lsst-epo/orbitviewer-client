@@ -68,21 +68,17 @@ const SunMagneticField: FunctionComponent<SunMagneticFieldProps> = ({
       const end = vertexAt(b);
       const height = random.float(ARC_HEIGHT.min, ARC_HEIGHT.max);
 
-      const startNormal = normalAt(a);
-      const endNormal = normalAt(b);
+      const startLift = normalAt(a).multiplyScalar(height);
+      const endLift = normalAt(b).multiplyScalar(height);
 
-      const startControl = start
-        .clone()
-        .add(startNormal.clone().multiplyScalar(height));
-      const endControl = end
-        .clone()
-        .add(endNormal.clone().multiplyScalar(height));
+      const startControl = start.clone().add(startLift);
+      const endControl = end.clone().add(endLift);
 
       const midpoint = startControl
         .clone()
-        .add(endControl.clone().sub(startControl).multiplyScalar(0.5))
-        .add(startNormal)
-        .add(endNormal);
+        .lerp(endControl, 0.5)
+        .add(startLift)
+        .add(endLift);
 
       const path = new CatmullRomCurve3([
         start,
