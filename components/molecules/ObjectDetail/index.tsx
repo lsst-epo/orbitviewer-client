@@ -52,6 +52,39 @@ const orbitRange = (object: OrbitElements): Range | null => {
   return { min: object.q, max: aphelion };
 };
 
+/**
+ * The nearest and farthest the object can be from Earth, given both orbits.
+ * `null` if unbound, or for Earth itself.
+ */
+const earthDistanceRange = (
+  object: OrbitElements,
+  earth: OrbitElements | undefined
+): Range | null => {
+  const own = orbitRange(object);
+  const other = earth ? orbitRange(earth) : null;
+  if (!own || !other || object.id === earth?.id) return null;
+
+  return {
+    min: Math.max(own.min - other.max, other.min - own.max, 0),
+    max: own.max + other.max,
+  };
+};
+
+/** A distance on its bar, or the bare figure where there is no range. */
+const DistanceToday: FunctionComponent<{
+  label: string;
+  value: number;
+  range: Range | null;
+}> = ({ label, value, range }) =>
+  range ? (
+    <Graph label={label} value={value} range={range} format={AU} />
+  ) : (
+    <p className={styles.value}>
+      <span className={styles.primary}>{label}</span>
+      <span className={styles.secondary}>{AU(value)}</span>
+    </p>
+  );
+
 const BackButton: FunctionComponent<{
   label: string;
   onClick: () => void;
@@ -144,7 +177,6 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
     ? distanceFromEarth(live, earth, displayDate)
     : null;
   const perihelion = live ? nextPerihelion(live, displayDate) : null;
-  const sunRange = live ? orbitRange(live) : null;
 
   const daysToPerihelion = perihelion
     ? Math.floor(
@@ -331,32 +363,21 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
         </section>
       )}
 
-      {sunDistance !== null && (
+      {live && sunDistance !== null && (
         <section className={styles.unit}>
           <h3 className={styles.unitTitle}>{t("object.how_far.title")}</h3>
-          {sunRange ? (
-            <Graph
-              label={t("object.how_far.from_sun")}
-              value={sunDistance}
-              range={sunRange}
-              format={AU}
-            />
-          ) : (
-            <p className={styles.value}>
-              <span className={styles.primary}>
-                {t("object.how_far.from_sun")}
-              </span>
-              <span className={styles.secondary}>{AU(sunDistance)}</span>
-            </p>
-          )}
+          <DistanceToday
+            label={t("object.how_far.from_sun")}
+            value={sunDistance}
+            range={orbitRange(live)}
+          />
 
           {earthDistance !== null && (
-            <p className={styles.value}>
-              <span className={styles.primary}>
-                {t("object.how_far.from_earth")}
-              </span>
-              <span className={styles.secondary}>{AU(earthDistance)}</span>
-            </p>
+            <DistanceToday
+              label={t("object.how_far.from_earth")}
+              value={earthDistance}
+              range={earthDistanceRange(live, earth)}
+            />
           )}
         </section>
       )}
