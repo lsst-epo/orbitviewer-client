@@ -11,6 +11,7 @@ import clsx from "clsx/lite";
 import { Link, usePathname, useRouter } from "@/lib/i18n/navigation";
 import useClientTranslation from "@/lib/i18n/client";
 import { languages } from "@/lib/i18n/settings";
+import Button from "@/components/atoms/Button";
 import Icon, { type IconName } from "@/components/atoms/Icon";
 import { SIM_QUALITIES, type SimQuality } from "@/lib/solar/quality";
 import styles from "./styles.module.css";
@@ -103,17 +104,17 @@ const Navigation: FunctionComponent<NavigationProps> = ({
       data-wizard-step="navigation"
     >
       {onShare && (
-        <button
-          type="button"
+        <Button
+          variant="pill"
           className={styles.share}
+          icon="upload"
           onClick={() => {
             setOpen(false);
             onShare();
           }}
         >
-          <Icon name="upload" aria-hidden />
-          <span>{t("navigation.share")}</span>
-        </button>
+          {t("navigation.share")}
+        </Button>
       )}
 
       <button

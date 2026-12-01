@@ -2,6 +2,7 @@
 
 import { useId, type FunctionComponent } from "react";
 import useClientTranslation from "@/lib/i18n/client";
+import Button from "@/components/atoms/Button";
 import styles from "./styles.module.css";
 
 /** Offers to drop to the smallest tier when the scene is struggling. */
@@ -28,12 +29,10 @@ const PerformanceModal: FunctionComponent<{
         {t("modal.description")}
       </p>
       <div className={styles.actions}>
-        <button type="button" className={styles.secondary} onClick={onDismiss}>
+        <Button variant="secondary" onClick={onDismiss}>
           {t("modal.action.secondary")}
-        </button>
-        <button type="button" className={styles.primary} onClick={onAccept}>
-          {t("modal.action.primary")}
-        </button>
+        </Button>
+        <Button onClick={onAccept}>{t("modal.action.primary")}</Button>
       </div>
     </div>
   );

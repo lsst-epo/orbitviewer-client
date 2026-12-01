@@ -124,46 +124,6 @@
   color: var(--color-grey-300);
 }
 
-.launch,
-.primary,
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 18px;
-  font-family: var(--font-stack);
-  font-size: 0.9375rem;
-  text-decoration: none;
-  cursor: pointer;
-  border-radius: var(--corner-medium);
-}
-
-.launch,
-.secondary {
-  color: var(--color-button-text);
-  background: none;
-  border: 1px solid var(--color-border-strong);
-}
-
-.launch:hover,
-.secondary:hover {
-  color: var(--color-button-text-hover);
-  background-color: var(--color-button-bg-hover);
-}
-
-.launchRecommended,
-.primary {
-  color: var(--color-turquoise-100);
-  background-color: var(--color-button-primary-bg);
-  border: 1px solid var(--color-button-primary-bg);
-}
-
-.launchRecommended:hover,
-.primary:hover {
-  color: var(--color-turquoise-100);
-  background-color: var(--color-button-primary-bg-hover);
-}
-
 .footnote {
   margin: 0;
   font-size: 0.8125rem;

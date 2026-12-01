@@ -13,6 +13,7 @@ import { useSolarData } from "@/contexts/SolarData";
 import { CATEGORY_LABELS, ALL_CATEGORIES } from "@/lib/solar/categoryLabels";
 import { categoryColorMap } from "@/lib/solar/categoryColors";
 import type { SolarCategory } from "@/lib/solar/types";
+import Button from "@/components/atoms/Button";
 import Icon from "@/components/atoms/Icon";
 import Switch from "./Switch";
 import styles from "./styles.module.css";
@@ -68,10 +69,14 @@ const ObjectsPanel: FunctionComponent<{ locale: string }> = ({ locale }) => {
   return (
     <div className={styles.objects}>
       <div className={styles.actions}>
-        <button type="button" className={styles.back} onClick={closePanel}>
-          <Icon name="chevronLeft" aria-hidden />
-          <span>{t("core.back")}</span>
-        </button>
+        <Button
+          variant="secondary"
+          size="large"
+          icon="chevronLeft"
+          onClick={closePanel}
+        >
+          {t("core.back")}
+        </Button>
       </div>
 
       <div className={styles.heading}>

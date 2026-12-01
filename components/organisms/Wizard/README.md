@@ -45,6 +45,4 @@ failing the first visit over a storage quota.
 
 ## Styling notes
 
-The primary action is the legacy's primary button:
-a turquoise-600 fill with a turquoise-100 label — the same inversion the splash
-and tour-player buttons had.
+Buttons are `atoms/Button`.

@@ -17,6 +17,4 @@ asking again is nagging. The legacy had no such guard.
 `secondary` dismissed and `primary` switched, so restyling either one changed
 what it did. Here the handlers are props.
 
-The primary action is the legacy's primary button: a turquoise-600 fill with a
-turquoise-100 label — the same inversion the splash and tour-player buttons
-had.
+Buttons are `atoms/Button`.

@@ -50,26 +50,7 @@
 }
 
 .cta {
-  display: inline-flex;
-  gap: 0.75rem;
-  align-items: center;
-  justify-content: center;
   min-width: 12rem;
-  height: 3rem;
-  padding-inline: 0.75rem;
-  font-size: 1.25rem;
-  font-weight: var(--font-semibold);
-  line-height: 1.5rem;
-  color: var(--color-turquoise-100);
-  text-decoration: none;
-  background-color: var(--color-button-primary-bg);
-  border: 1px solid var(--color-button-primary-bg);
-  border-radius: var(--corner-medium);
-}
-
-.cta:hover {
-  color: var(--color-turquoise-100);
-  background-color: var(--color-button-primary-bg-hover);
 }
 
 .count {

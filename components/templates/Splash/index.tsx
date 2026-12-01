@@ -4,6 +4,7 @@ import { Link } from "@/lib/i18n/navigation";
 import { serverTranslation } from "@/lib/i18n/server";
 import { languages } from "@/lib/i18n/settings";
 import type { getContentPage } from "@/lib/api/craft";
+import Button from "@/components/atoms/Button";
 import Chrome from "@/components/organisms/Chrome";
 import DiscoveryCount from "./DiscoveryCount";
 import LandingClock from "./LandingClock";
@@ -61,9 +62,9 @@ const Splash: FunctionComponent<SplashProps> = async ({
           <p className={styles.subtitle}>{landing?.eyebrowText}</p>
         </div>
 
-        <Link className={styles.cta} href="/explorer">
+        <Button className={styles.cta} size="large" href="/explorer">
           {landing?.buttonLabel}
-        </Link>
+        </Button>
 
         {discoveries !== null && (
           <DiscoveryCount
