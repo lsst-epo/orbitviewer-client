@@ -34,17 +34,12 @@ Two places where the legacy disagreed with itself and this does not:
 
 ## The comparison bars
 
-`Graph` is one bar, ported from the legacy's card graph. Two deliberate
-changes from the legacy:
+`Graph` is one bar, ported from the legacy's card graph. The fill is linear
+across the range, as it is there.
 
-1. **The fill is linear across the range**, where the legacy ran the fraction
-   through `MathUtils.smoothstep`. Smoothstep is an easing curve; applying it
-   to a measurement misreports it — a value a quarter of the way along its
-   range drew at 16%, and one three quarters along drew at 84%. The bar is the
-   only quantitative comparison on the panel, so it should be linear.
-2. **The range endpoints are labelled.** The legacy drew an icon at each end
-   and left the actual bounds unstated, so the bar showed a position without a
-   scale. Icons are still drawn when given.
+One deliberate change: **the range endpoints are labelled.** The legacy drew an
+icon at each end and left the actual bounds unstated, so the bar showed a
+position without a scale. Icons are still drawn when given.
 
 The value bubble is centred on the thumb, so near either end it would hang
 outside the panel. Past `EDGE_MARGIN` it aligns to the thumb instead of
@@ -55,17 +50,20 @@ figure, where the legacy's head slot repeated it.
 ### What the bars are scaled against
 
 `orbitRange` gives the object's **own** perihelion-to-aphelion span.
+`earthDistanceRange` combines it with Earth's to give the nearest and farthest
+the two can be. It ignores inclination, so the ends are bounds rather than
+distances always reached.
 
 The legacy drew "how far from the Sun today" against the semi-major axis range
 for the whole category, which answers a different question — it says whether
 the object is near or far compared with its peers, not where it is in its own
 orbit. Its companion bar, distance from Earth, was worse: the range it scaled
 against (`DistanceFromEarth`) was only ever populated for planets, so for any
-asteroid or comet it was drawn against `Infinity`/`-Infinity`.
+asteroid or comet it stayed at 0%.
 
 Perihelion to aphelion is the range the figure actually moves through, so the
 bar reads as progress around the orbit. **Unbound orbits have no aphelion**,
-so they get the figure without a bar.
+so they get the figure without a bar, as does Earth's distance from itself.
 
 Relatedly, semi-major axis is negative for an unbound orbit — `a = q/(1-e)`
 flips sign past `e = 1` — so it is not a distance and cannot be compared
