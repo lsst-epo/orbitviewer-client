@@ -62,13 +62,14 @@
   line-height: 1.5rem;
   color: var(--color-turquoise-100);
   text-decoration: none;
-  background-color: var(--color-turquoise-600);
-  border: 1px solid var(--color-turquoise-600);
+  background-color: var(--color-button-primary-bg);
+  border: 1px solid var(--color-button-primary-bg);
   border-radius: var(--corner-medium);
 }
 
 .cta:hover {
-  color: var(--color-turquoise-200);
+  color: var(--color-turquoise-100);
+  background-color: var(--color-button-primary-bg-hover);
 }
 
 .count {

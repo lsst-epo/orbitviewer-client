@@ -21,14 +21,14 @@
 
 .share {
   gap: 0.25rem;
-  padding: 0 1rem;
+  padding: 0 calc(1rem - 1px);
   font-size: 0.875rem;
   font-weight: var(--font-semibold);
   color: var(--color-turquoise-200);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   background-color: var(--color-turquoise-700);
-  border: 0;
+  border: 1px solid var(--color-turquoise-700);
   border-radius: 1.5rem;
 }
 
@@ -58,7 +58,10 @@
   mask-composite: exclude;
 }
 
-.share:hover,
+.share:hover {
+  background-color: var(--color-turquoise-800);
+}
+
 .trigger:hover {
   color: var(--color-turquoise-300);
   box-shadow: 0 0 0 2px var(--color-turquoise-700);

@@ -38,6 +38,8 @@
   --color-button-text: var(--color-turquoise-100);
   --color-button-text-hover: var(--color-turquoise-200);
   --color-button-bg-hover: var(--color-turquoise-800);
+  --color-button-primary-bg: var(--color-turquoise-600);
+  --color-button-primary-bg-hover: var(--color-turquoise-700);
 
   /* Overwritten at runtime from Craft's objectTypes group. */
   --color-asteroids: #b1f2ef;
