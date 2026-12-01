@@ -1,0 +1,98 @@
+@import url("../../../styles/variables.css");
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-stack);
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.primary {
+  color: var(--color-button-text);
+  background-color: var(--color-button-primary-bg);
+  border-color: var(--color-button-primary-bg);
+}
+
+.secondary {
+  color: var(--color-button-text);
+  background: none;
+  border-color: var(--color-border-strong);
+}
+
+.pill {
+  gap: 0.25rem;
+  height: 3rem;
+  padding: 0 calc(1rem - 1px);
+  font-size: 0.875rem;
+  font-weight: var(--font-semibold);
+  color: var(--color-turquoise-200);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background-color: var(--color-turquoise-700);
+  border-color: var(--color-turquoise-700);
+  border-radius: 1.5rem;
+}
+
+.small {
+  gap: 4px;
+  padding: 6px 12px;
+  font-size: 0.875rem;
+  border-radius: var(--corner-medium);
+}
+
+.medium {
+  gap: 6px;
+  padding: 10px 16px;
+  font-size: 0.875rem;
+  border-radius: var(--corner-medium);
+}
+
+.large {
+  gap: 0.75rem;
+  height: 3rem;
+  padding: 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: var(--font-semibold);
+  line-height: 1.5rem;
+  border-radius: var(--corner-medium);
+}
+
+.primary:hover:not(:disabled) {
+  color: var(--color-button-text);
+  background-color: var(--color-button-primary-bg-hover);
+}
+
+.secondary:hover:not(:disabled) {
+  color: var(--color-button-text-hover);
+  background-color: var(--color-button-bg-hover);
+}
+
+.pill:hover:not(:disabled) {
+  color: var(--color-turquoise-200);
+  background-color: var(--color-turquoise-800);
+}
+
+.button:disabled {
+  color: var(--color-grey-400);
+  cursor: default;
+  background: none;
+  border-color: var(--color-border);
+}
+
+.button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pill svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.large svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}

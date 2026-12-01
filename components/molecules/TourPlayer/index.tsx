@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useId, type FunctionComponent } from "react";
-import clsx from "clsx/lite";
-import { Link, usePathname, useRouter } from "@/lib/i18n/navigation";
+import { usePathname, useRouter } from "@/lib/i18n/navigation";
 import useClientTranslation from "@/lib/i18n/client";
 import { useExplorer } from "@/contexts/Explorer";
-import Icon from "@/components/atoms/Icon";
+import Button from "@/components/atoms/Button";
 import { closeUpId, slidesOf, type Tour } from "@/lib/tours";
 import SlideBody from "./Slide";
 import styles from "./styles.module.css";
@@ -87,31 +86,34 @@ const TourPlayer: FunctionComponent<TourPlayerProps> = ({
         />
 
         <footer className={styles.foot}>
-          <Link className={styles.exit} href="/guided-experiences">
-            <Icon name="chevronLeft" aria-hidden />
-            <span>{t("guides.entry.navigation.guides")}</span>
-          </Link>
+          <Button
+            variant="secondary"
+            size="small"
+            icon="chevronLeft"
+            href="/guided-experiences"
+          >
+            {t("guides.entry.navigation.guides")}
+          </Button>
 
           <div className={styles.nav}>
-            <button
-              type="button"
-              className={styles.secondary}
+            <Button
+              variant="secondary"
+              size="small"
+              icon="chevronLeft"
               onClick={() => go(slide - 1)}
               disabled={slide <= 1}
             >
-              <Icon name="chevronLeft" aria-hidden />
-              <span>{t("guides.entry.navigation.previous")}</span>
-            </button>
+              {t("guides.entry.navigation.previous")}
+            </Button>
 
-            <button
-              type="button"
-              className={clsx(styles.primary)}
+            <Button
+              size="small"
+              iconEnd="chevronRight"
               onClick={() => go(slide + 1)}
               disabled={slide >= total}
             >
-              <span>{t("guides.entry.navigation.next")}</span>
-              <Icon name="chevronRight" aria-hidden />
-            </button>
+              {t("guides.entry.navigation.next")}
+            </Button>
           </div>
         </footer>
       </div>

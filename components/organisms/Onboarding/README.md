@@ -27,6 +27,4 @@ a loader and made them wait two seconds before the dialog appeared at all.
 explicit.** `auto-fit` settled on three columns and left the fourth stranded on
 its own row.
 
-The primary action is the legacy's primary button: a turquoise-600 fill with a
-turquoise-100 label — the same inversion the splash and tour-player buttons
-had.
+Buttons are `atoms/Button`.

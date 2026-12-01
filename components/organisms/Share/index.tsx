@@ -20,6 +20,7 @@ import {
   shareFilename,
   type ShareLayout,
 } from "@/lib/explorer/shareImage";
+import Button from "@/components/atoms/Button";
 import Icon from "@/components/atoms/Icon";
 import ToggleGroup from "@/components/atoms/ToggleGroup";
 import styles from "./styles.module.css";
@@ -211,12 +212,13 @@ const Share: FunctionComponent<ShareProps> = ({ locale, open, onClose }) => {
                 aria-label={t("share.tabs.link")}
                 onFocus={(event) => event.target.select()}
               />
-              <button type="button" className={styles.copy} onClick={onCopy}>
-                <Icon name={copied ? "check" : "copy"} aria-hidden />
-                <span>
-                  {copied ? t("share.tabs.copied") : t("share.tabs.copy")}
-                </span>
-              </button>
+              <Button
+                className={styles.copy}
+                icon={copied ? "check" : "copy"}
+                onClick={onCopy}
+              >
+                {copied ? t("share.tabs.copied") : t("share.tabs.copy")}
+              </Button>
             </div>
 
             <div className={styles.social}>
@@ -282,15 +284,14 @@ const Share: FunctionComponent<ShareProps> = ({ locale, open, onClose }) => {
               onChange={setLayout}
             />
 
-            <button
-              type="button"
+            <Button
               className={styles.download}
+              icon="download"
               onClick={onDownload}
               disabled={busy || !image}
             >
-              <Icon name="download" aria-hidden />
-              <span>{busy ? t("share.generating") : t("share.download")}</span>
-            </button>
+              {busy ? t("share.generating") : t("share.download")}
+            </Button>
           </div>
         )}
       </div>

@@ -80,9 +80,7 @@ follow between the two localisations.
 
 ## Styling notes
 
-- The call to action is the legacy's medium primary button, with its 192px
-  floor. The pale mint fill this replaces was inverted — the legacy's primary
-  is a teal fill with a pale label, not the other way round.
+- The call to action is `atoms/Button` at `large`, with the legacy's 192px floor.
 - The footer pair is separated by a hairline, not a gap, as in the legacy —
   inset top and bottom so it
   reads as a divider rather than a full-height rule.

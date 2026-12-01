@@ -111,41 +111,12 @@
   border-radius: var(--corner-medium);
 }
 
-.copy,
-.download {
-  display: inline-flex;
+.copy {
   flex: 0 0 auto;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
+}
+
+.download {
   justify-self: start;
-  padding: 10px 16px;
-  font-family: var(--font-stack);
-  font-size: 0.875rem;
-  color: var(--color-turquoise-100);
-  cursor: pointer;
-  background-color: var(--color-button-primary-bg);
-  border: 1px solid var(--color-button-primary-bg);
-  border-radius: var(--corner-medium);
-}
-
-.copy:disabled,
-.download:disabled {
-  color: var(--color-grey-400);
-  cursor: default;
-  background: none;
-  border-color: var(--color-border);
-}
-
-.copy:hover:not(:disabled),
-.download:hover:not(:disabled) {
-  background-color: var(--color-button-primary-bg-hover);
-}
-
-.copy svg,
-.download svg {
-  width: 16px;
-  height: 16px;
 }
 
 .social {

@@ -1,7 +1,7 @@
 import type { FunctionComponent } from "react";
 import { getLocale } from "next-intl/server";
-import { Link } from "@/lib/i18n/navigation";
 import { serverTranslation } from "@/lib/i18n/server";
+import Button from "@/components/atoms/Button";
 import ContentHeader from "@/components/molecules/ContentHeader";
 import styles from "./not-found.module.css";
 
@@ -21,9 +21,9 @@ const NotFound: FunctionComponent = async () => {
             </h2>
           </div>
           <div className={styles.foot}>
-            <Link className={styles.action} href="/">
+            <Button className={styles.action} size="large" href="/">
               {t("e404.action")}
-            </Link>
+            </Button>
           </div>
         </div>
       </main>

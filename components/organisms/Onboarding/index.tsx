@@ -2,13 +2,13 @@
 
 import { useEffect, useId, useState, type FunctionComponent } from "react";
 import clsx from "clsx/lite";
-import { Link } from "@/lib/i18n/navigation";
 import useClientTranslation from "@/lib/i18n/client";
 import { useSolarData } from "@/contexts/SolarData";
 import { useBenchmark } from "@/contexts/Benchmark";
 import { OFFERED_QUALITIES } from "@/lib/solar/benchmark";
 import { MPC_DATASET_BYTES, type SimQuality } from "@/lib/solar/quality";
 import { difficultyKey, type TourSummary } from "@/lib/tours";
+import Button from "@/components/atoms/Button";
 import TourCard from "@/components/molecules/TourCard";
 import styles from "./styles.module.css";
 
@@ -89,17 +89,13 @@ const Onboarding: FunctionComponent<OnboardingProps> = ({
                         {Math.round(MPC_DATASET_BYTES[tier] / MEGABYTE)} MB
                       </p>
 
-                      <button
-                        type="button"
-                        className={clsx(
-                          styles.launch,
-                          recommended && styles.launchRecommended
-                        )}
+                      <Button
+                        variant={recommended ? "primary" : "secondary"}
                         onClick={() => choose(tier)}
                         aria-current={tier === quality ? "true" : undefined}
                       >
                         {t("onboarding.exploration.action")}
-                      </button>
+                      </Button>
                     </div>
                   </li>
                 );
@@ -139,16 +135,12 @@ const Onboarding: FunctionComponent<OnboardingProps> = ({
             )}
 
             <div className={styles.actions}>
-              <Link className={styles.secondary} href="/guided-experiences">
+              <Button variant="secondary" href="/guided-experiences">
                 {t("onboarding.expedition.see_all")}
-              </Link>
-              <button
-                type="button"
-                className={styles.primary}
-                onClick={onDismiss}
-              >
+              </Button>
+              <Button onClick={onDismiss}>
                 {t("onboarding.expedition.skip")}
-              </button>
+              </Button>
             </div>
           </>
         )}

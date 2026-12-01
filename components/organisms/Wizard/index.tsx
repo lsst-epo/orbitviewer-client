@@ -13,7 +13,7 @@ import {
 } from "react";
 import clsx from "clsx/lite";
 import useClientTranslation from "@/lib/i18n/client";
-import Icon from "@/components/atoms/Icon";
+import Button from "@/components/atoms/Button";
 import styles from "./styles.module.css";
 
 const STORAGE_KEY = "wizardSkipped";
@@ -289,37 +289,34 @@ const Wizard: FunctionComponent<{
         </p>
 
         <div className={styles.foot}>
-          <button type="button" className={styles.skip} onClick={dismiss}>
+          <Button variant="secondary" size="small" onClick={dismiss}>
             {t("wizard.button_group.skip")}
-          </button>
+          </Button>
 
           <div
             className={styles.group}
             role="group"
             aria-label={t("wizard.button_group.aria")}
           >
-            <button
-              type="button"
-              className={styles.ghost}
+            <Button
+              variant="secondary"
+              size="small"
+              icon="chevronLeft"
               onClick={() => goTo(index - 1)}
               disabled={index === 0}
             >
-              <Icon name="chevronLeft" aria-hidden />
-              <span>{t("wizard.button_group.previous")}</span>
-            </button>
+              {t("wizard.button_group.previous")}
+            </Button>
 
-            <button
-              type="button"
-              className={styles.primary}
+            <Button
+              size="small"
+              iconEnd={last ? undefined : "chevronRight"}
               onClick={() => (last ? dismiss() : goTo(index + 1))}
             >
-              <span>
-                {last
-                  ? t("wizard.button_group.finish")
-                  : t("wizard.button_group.next")}
-              </span>
-              {!last && <Icon name="chevronRight" aria-hidden />}
-            </button>
+              {last
+                ? t("wizard.button_group.finish")
+                : t("wizard.button_group.next")}
+            </Button>
           </div>
         </div>
       </div>

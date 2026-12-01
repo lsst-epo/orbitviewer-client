@@ -34,33 +34,3 @@
   justify-content: flex-end;
   padding-top: var(--site-margin-xsmall);
 }
-
-.primary,
-.secondary {
-  padding: 8px 14px;
-  font-family: var(--font-stack);
-  font-size: 0.875rem;
-  cursor: pointer;
-  border-radius: var(--corner-medium);
-}
-
-.secondary {
-  color: var(--color-button-text);
-  background: none;
-  border: 1px solid var(--color-border-strong);
-}
-
-.secondary:hover {
-  color: var(--color-button-text-hover);
-  background-color: var(--color-button-bg-hover);
-}
-
-.primary {
-  color: var(--color-turquoise-100);
-  background-color: var(--color-button-primary-bg);
-  border: 1px solid var(--color-button-primary-bg);
-}
-
-.primary:hover {
-  background-color: var(--color-button-primary-bg-hover);
-}

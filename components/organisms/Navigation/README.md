@@ -43,9 +43,9 @@ The legacy's two-level slide was a transformed track inside an overflow box; onl
 exists at a time here, so there is nothing to slide.
 
 **The two triggers are two different legacy components, not one with
-variants.** The share trigger is a filled pill — solid turquoise-700, radius
-half its height, with a small-caps label uppercased in CSS (the copy deck
-carries it in sentence case). The menu trigger is a glass circle, in the same
+variants.** The share trigger is `atoms/Button`'s `pill`,
+with a small-caps label uppercased in CSS (the copy deck carries it in sentence
+case). The menu trigger is a glass circle, in the same
 frozen glass as the toolbar and **not** a rounded rectangle. Both are 3rem
 tall.
 

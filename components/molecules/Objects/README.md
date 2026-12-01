@@ -114,7 +114,7 @@ The port maps the legacy's named styles onto plain declarations:
 
 | Rule                | Resolves to                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------------------------- |
-| `.back`             | the legacy's medium secondary button — bordered and 3rem, not the ghost pill other back links use |
+| Back control        | the legacy's medium secondary button — bordered and 3rem, not the ghost pill other back links use |
 | `.title`, `.name`   | its large subtitle, unbolded                                                                      |
 | `.switchLabel`      | its medium body semibold, sentence case — the legacy's caps styles are used nowhere here          |
 | `.control`          | its large secondary icon button — a 4.5rem glass circle, the biggest of the set                   |

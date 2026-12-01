@@ -74,27 +74,8 @@
 }
 
 .action {
-  display: inline-flex;
-  gap: 0.75rem;
-  align-items: center;
-  justify-content: center;
-  height: 3rem;
-  padding-inline: 0.75rem;
-  font-size: 1.25rem;
-  font-weight: var(--font-semibold);
-  line-height: 1.5rem;
-  color: var(--color-turquoise-100);
-  text-decoration: none;
-  background: var(--color-button-primary-bg);
-  border: 1px solid var(--color-button-primary-bg);
-  border-radius: var(--corner-medium);
   opacity: 0;
   animation: rise 0.8s cubic-bezier(0.645, 0.045, 0.355, 1) 0.5s forwards;
-}
-
-.action:hover {
-  color: var(--color-turquoise-100);
-  background: var(--color-button-primary-bg-hover);
 }
 
 @media (width >= 1024px) {

@@ -56,10 +56,7 @@ same two constraints, with the object card (see Layer's `dock`).
   underneath them and the tour title is unreadable.
 - The column is only a positioning frame; the scene stays interactive
   everywhere the card itself is not.
-- The primary button is the legacy's primary: a turquoise-600 fill with a
-  turquoise-100 label. The pale-mint-on-dark this replaces was that pairing
-  inverted — the same inversion the splash button and the cloud-search button
-  had.
+- Buttons are `atoms/Button`.
 
 On a narrow viewport the scene has nowhere to go, so the card sits over the
 lower half rather than beside it, and the 620px desktop cap is lifted — it
