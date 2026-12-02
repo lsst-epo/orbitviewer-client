@@ -7,8 +7,9 @@ the camera framing, the date and speed, and the filters.
 ## The legacy's share-link scheme is deliberately not accepted
 
 `generateShareableURL()` used terse keys with ad-hoc encodings. None are
-parsed — an old share link still resolves to `/explorer`, it just opens at
-defaults. The mapping, for anyone tracing an old link:
+parsed. An old share link opens the matching page at its defaults: the
+explorer for an object, the splash for the main view. The mapping, for anyone
+tracing an old link:
 
 | legacy     | current     | note                                                              |
 | ---------- | ----------- | ----------------------------------------------------------------- |
@@ -26,6 +27,27 @@ rather than erroring the page, so a mangled share link still renders the scene.
 `mergeExplorerParams` deletes only the keys this module owns, so params it does
 not know about — a tour's `slide`, for one — survive a scene update. Rebuilding
 the whole query string instead drops them.
+
+## Legacy URLs
+
+The legacy site's URLs are printed in published material, so
+`legacyRedirects.ts` maps them onto the explorer.
+
+**The slug table is fixed, not read from Craft.** The legacy built one
+`/solar-items/<slug>/` page for each featured object. The slug isn't the
+object's id (`c-2025-n1` is `C/2025 N1`), so each pair is listed. The list was
+taken from the deployed site's `data-solar-items` attribute. A later rename in
+Craft must not break a link that is already printed.
+
+**Every redirect drops the locale prefix**, whatever the legacy link's
+language. next-intl then lands the visitor in their preferred language: their
+saved choice, then their browser's. An `/en/` link can open in Spanish.
+
+**The redirects are temporary (307)** until confirmed in production. Browsers
+cache a permanent one, so a mistake would outlive the fix.
+
+Next decodes the destination, so the `Location` header carries a raw space.
+Browsers follow it.
 
 ## The camera framing depends on the body
 

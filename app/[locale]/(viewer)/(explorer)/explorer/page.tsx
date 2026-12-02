@@ -14,7 +14,7 @@ interface ExplorerPageProps {
 /**
  * Per-object metadata for the detail panel. This is what preserves the OG
  * cards and titles that the legacy /solar-items/<slug>/ pages emitted, now
- * that those URLs 308 to /explorer?object=<slug>.
+ * that those URLs redirect here (`lib/explorer/legacyRedirects`).
  */
 export async function generateMetadata({
   params,
