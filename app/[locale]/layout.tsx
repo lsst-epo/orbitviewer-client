@@ -16,7 +16,6 @@ import { getGlobals } from "@/lib/api/craft";
 import { GLOBALS } from "@/lib/static/globals";
 import StyledComponentsRegistry from "@rubin-epo/epo-react-lib/StyledComponentsRegistry";
 import I18NextClientProvider from "@/contexts/i18next";
-import DebugViewport from "@/components/atoms/DebugViewport";
 
 interface RootProps {
   params: Promise<{ locale: string }>;
@@ -97,7 +96,6 @@ const RootLayout: FunctionComponent<PropsWithChildren<RootProps>> = async ({
           <StyledComponentsRegistry>
             <I18NextClientProvider locale={locale}>
               {children}
-              <DebugViewport />
             </I18NextClientProvider>
           </StyledComponentsRegistry>
         </NextIntlClientProvider>

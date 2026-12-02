@@ -113,40 +113,13 @@
   --font-regular: 400;
   --font-semibold: 600;
   --easing-default: cubic-bezier(0.47, 0, 0.23, 1.08);
-  --viewport: "xsmall";
-  --touch: "false";
-}
-
-@media (width >= 480px) {
-  :root {
-    --viewport: "small";
-  }
 }
 
 @media (width >= 768px) {
   :root {
-    --viewport: "medium";
     --site-margin-xsmall: 1rem;
     --site-margin-small: 1.5rem;
     --site-margin-large: 2rem;
     --header-height: 5rem;
-  }
-}
-
-@media (width >= 1024px) {
-  :root {
-    --viewport: "large";
-  }
-}
-
-@media (width >= 1440px) {
-  :root {
-    --viewport: "xlarge";
-  }
-}
-
-@media (pointer: coarse) {
-  :root {
-    --touch: "true";
   }
 }
