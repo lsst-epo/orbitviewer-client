@@ -105,8 +105,9 @@ Ported from the legacy Eleventy app, which projected an absolutely positioned
 anchor over the canvas and moved it every
 frame by writing `transform: translate(...)` from screen coordinates it
 computed itself. drei's `<Html>` does the projection, so what is left is what
-was genuinely bespoke: hiding the label when the body is behind the camera, and
-standing down for a body that is already selected.
+was genuinely bespoke: hiding the label when the body is behind the camera,
+standing down for a body that is already selected, and the legacy's two ways of
+keeping a zoomed-out view readable.
 
 **The disc is what carries the category, not the glyph.** The category colour
 fills a 20px disc with the glyph reversed out of it, as the legacy's did. Drawn as a bare 14px tinted outline — as this first was — every glyph in
@@ -124,6 +125,20 @@ behind it, so without the check the label reappears mirrored on the far side
 of the screen — the bug the legacy guarded against with its own
 `isBehindCamera()`.
 
+**Names fade with distance, and covered labels dim.** Both are the legacy's.
+The name fades linearly from full opacity at 5,000 scene units to nothing at
+100,000, leaving only the disc. A label is dimmed whole to 10% when a nearer
+occluder covers it on screen. Occluders are the Sun and the planets, dwarf
+planets included, registered through `useOccluder()` in `label/occluders.ts`,
+and they count only when wider than 20px on screen. A hovered label is exempt
+from both and raised above its neighbours.
+
+**Hover is tracked in script, not with CSS `:hover`.** The browser does not
+re-check `:hover` when an element moves under a pointer that isn't moving, so
+in a moving scene the name never appeared. Pointer enter and leave set a
+`data-hovered` attribute instead, as the legacy did with `onmouseover` and
+`onmouseout`.
+
 Three placement details:
 
 - The label is **not** centred on the body. The disc is what sits on the
@@ -134,9 +149,10 @@ Three placement details:
 - They sit over the scene but **under the interface panels**, matching the
   band the legacy gives them. drei's default of 16 put them over the splash
   scrim and the panels.
-- The wrapper takes no pointer events so drags pass through to the canvas; the
-  button takes them back for itself. Without that the label swallows orbit
-  drags crossing it.
+- The `<Html>` content box takes no pointer events, so drags pass through to
+  the canvas; the button takes them back for itself. drei's `pointerEvents`
+  prop does not do this: it only applies in `transform` mode. Without it, each
+  label's box covers its neighbours' discs and swallows orbit drags.
 
 Dimensions are in rem for the same reason the rest of the port's are: the
 legacy authors them in px and converts on the way out, so the legacy site

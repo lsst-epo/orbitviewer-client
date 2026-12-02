@@ -23,6 +23,7 @@ import { atmosphereFor } from "@/lib/solar/atmospheres";
 import { useSolarClock } from "@/contexts/SolarClock";
 import Atmosphere from "@/components/scene/effects/atmosphere";
 import Ring from "@/components/scene/celestial-bodies/ring";
+import { useOccluder } from "@/components/scene/celestial-bodies/label/occluders";
 import { BodyMaterial } from "./material";
 import { textureSetFor } from "./textures";
 
@@ -43,6 +44,8 @@ export interface BodyProps {
   selectId?: string;
   /** Floating name beside the body. */
   label?: ReactNode;
+  /** Whether this body dims the labels it covers on screen. */
+  occludesLabels?: boolean;
 }
 
 const DAYS_TO_SECONDS = 86400;
@@ -57,6 +60,7 @@ const Body: FunctionComponent<BodyProps> = ({
   onClick,
   selectId,
   label,
+  occludesLabels = false,
 }) => {
   const groupRef = useRef<Group>(null);
   const meshRef = useRef<Mesh>(null);
@@ -76,6 +80,8 @@ const Body: FunctionComponent<BodyProps> = ({
     : undefined;
 
   const radius = radiusKm * KM2AU * PLANET_SCALE * radiusScale;
+
+  useOccluder(elements.id, groupRef, radius, occludesLabels);
 
   const maps = useTexture(
     [textures?.map, textures?.nightMap, textures?.normalMap].filter(

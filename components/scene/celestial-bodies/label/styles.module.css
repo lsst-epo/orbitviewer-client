@@ -1,6 +1,18 @@
 @import url("../../../../styles/variables.css");
 
+/* drei writes the wrapper's z-index inline every frame, so only !important
+   lifts a hovered label above its neighbours. The canvas is a stacking
+   context, so this cannot reach the panels. */
+.wrapper:has([data-hovered]) {
+  z-index: 3 !important;
+}
+
+.content {
+  pointer-events: none;
+}
+
 .pointer {
+  --label-opacity: 1;
   --pointer-color: var(--color-turquoise-200);
   --pointer-size: 1.25rem;
 
@@ -15,6 +27,7 @@
   background: none;
   border: 0;
   transform: translate(calc(-1 * var(--pointer-size) / 2), -50%);
+  transition: opacity 0.3s var(--easing-default);
 }
 
 .selectable {
@@ -47,14 +60,20 @@
   text-shadow: 1px 1px 0 rgb(var(--color-black-rgb) / 30%);
   background: rgb(var(--color-black-rgb) / 50%);
   border-radius: var(--corner-medium);
+  opacity: var(--label-opacity);
   transition: all 0.3s var(--easing-default);
+}
+
+/* A nearer body covers it: dimmed whole, as the legacy did. */
+.pointer[data-covered] {
+  opacity: 0.1;
 }
 
 .text::first-letter {
   text-transform: capitalize;
 }
 
-.selectable:hover .text {
+.selectable[data-hovered] .text {
   color: var(--color-black);
   text-shadow: none;
   background: var(--pointer-color);
