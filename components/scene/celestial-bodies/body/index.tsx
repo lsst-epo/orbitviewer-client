@@ -20,6 +20,7 @@ import {
   type PlanetRotationData,
 } from "@/lib/solar/planets";
 import { atmosphereFor } from "@/lib/solar/atmospheres";
+import { dateToJD, greenwichSiderealAngle } from "@/lib/solar/time";
 import { useSolarClock } from "@/contexts/SolarClock";
 import Atmosphere from "@/components/scene/effects/atmosphere";
 import Ring from "@/components/scene/celestial-bodies/ring";
@@ -125,7 +126,9 @@ const Body: FunctionComponent<BodyProps> = ({
       focusRef.current.radius = radius;
     }
 
-    if (rotation) {
+    if (isEarth) {
+      mesh.rotation.y = greenwichSiderealAngle(dateToJD(dateRef.current));
+    } else if (rotation) {
       const elapsedSeconds = dateRef.current.getTime() * 0.001;
       const turns = elapsedSeconds / (rotation.period * DAYS_TO_SECONDS);
       mesh.rotation.y = rotation.meridian * DEG_TO_RAD + turns * Math.PI * 2;
@@ -136,9 +139,11 @@ const Body: FunctionComponent<BodyProps> = ({
 
   const atmosphere = atmosphereFor(id);
 
-  /** Axial tilt, on the group ABOVE the spinning mesh -- see README. */
-  const axisTilt = rotation
-    ? -(rotation.axialTilt + elements.i) * DEG_TO_RAD
+  // Axial tilt, on the group ABOVE the spinning mesh -- see README. Earth's
+  // pole leans about X, toward ecliptic longitude 90deg, so its day and seasons
+  // match the real ones; the rest keep the legacy's lean about Z.
+  const tilt = rotation
+    ? -(rotation.axialTilt + (isEarth ? 0 : elements.i)) * DEG_TO_RAD
     : 0;
 
   return (
@@ -146,7 +151,7 @@ const Body: FunctionComponent<BodyProps> = ({
     // swung around by the body's spin, and tilt and spin cannot share an
     // object -- see README.
     <group ref={groupRef}>
-      <group rotation-z={axisTilt}>
+      <group rotation-x={isEarth ? tilt : 0} rotation-z={isEarth ? 0 : tilt}>
         <mesh
           ref={meshRef}
           scale={radius}
