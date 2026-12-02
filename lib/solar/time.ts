@@ -25,3 +25,21 @@ export const JD2Date = (jd: number): Date =>
   new Date((jd - JD_UNIX_EPOCH) * MS_PER_DAY);
 
 export const MJD2Date = (mjd: number): Date => JD2Date(MJD2JD(mjd));
+
+const J2000 = 2451545;
+
+/**
+ * Greenwich mean sidereal time as an angle in radians: how far Earth has
+ * turned, measured from the March-equinox direction to the Greenwich
+ * meridian. Meeus, Astronomical Algorithms, eq. 12.4.
+ */
+export const greenwichSiderealAngle = (jd: number): number => {
+  const d = jd - J2000;
+  const t = d / 36525;
+  const degrees =
+    280.46061837 +
+    360.98564736629 * d +
+    0.000387933 * t * t -
+    (t * t * t) / 38710000;
+  return ((degrees % 360) * Math.PI) / 180;
+};

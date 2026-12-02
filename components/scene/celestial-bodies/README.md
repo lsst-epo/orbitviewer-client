@@ -14,7 +14,7 @@ frame would be far too expensive.
 
 ```
 <group>                     position     — the label hangs off this
-  <group rotation-z={tilt}> axial tilt
+  <group rotation-z={tilt}> axial tilt (rotation-x for Earth)
     <mesh rotation.y={spin}> spin        — atmosphere and ring nest inside
 ```
 
@@ -35,6 +35,20 @@ spin swings it around.
 The tilt is negated and summed with the orbital inclination, as the legacy has
 it: axial tilt is quoted against the body's own orbital plane, so adding the
 inclination expresses it against the ecliptic the scene is built in.
+
+**Earth is turned to the real time of day.** Its spin is Greenwich mean
+sidereal time for the simulation date (`greenwichSiderealAngle`), and its pole
+leans about X, toward ecliptic longitude 90°, as the real one does. In that
+tilted frame local +X is the March-equinox direction, and the texture puts
+Greenwich at local +X, so the Sun lights the right longitudes and the seasons
+fall in the right months. Earth's orbital inclination is not added, since its
+orbit defines the ecliptic.
+
+The other planets keep the legacy's scheme: a lean about Z, toward the
+March-equinox direction, and a spin counted from the Unix epoch. Neither
+matches the real orientation. Real alignment for them would need each planet's
+pole right ascension and declination. The legacy spun Earth the same way,
+which left it about 2.4 hours off and a quarter-year out in its seasons.
 
 ## The material patches a built-in, it does not replace one
 
