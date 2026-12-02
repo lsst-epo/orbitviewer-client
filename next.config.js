@@ -6,6 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const jiti = createJiti(__filename);
 
 const { env } = await jiti.import("./env");
+const { legacyRedirects } = await jiti.import("./lib/explorer/legacyRedirects");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -44,36 +45,7 @@ const nextConfig = {
     },
   },
   async redirects() {
-    return [
-      // Legacy per-object detail pages are now a panel on /explorer driven by
-      // the `object` search param. 308 so the link equity on the 45 indexed
-      // solar-items URLs carries over. Next appends any other incoming query
-      // params to the destination automatically.
-      {
-        source: "/solar-items/:slug",
-        destination: "/explorer?object=:slug",
-        permanent: true,
-      },
-      {
-        source: "/:locale/solar-items/:slug",
-        destination: "/:locale/explorer?object=:slug",
-        permanent: true,
-      },
-      // Legacy generic object detail route, keyed by ?id=.
-      { source: "/object", destination: "/explorer", permanent: true },
-      {
-        source: "/:locale/object",
-        destination: "/:locale/explorer",
-        permanent: true,
-      },
-      // Legacy objects list, now a panel on /explorer.
-      { source: "/objects", destination: "/explorer", permanent: true },
-      {
-        source: "/:locale/objects",
-        destination: "/:locale/explorer",
-        permanent: true,
-      },
-    ];
+    return legacyRedirects();
   },
 };
 
