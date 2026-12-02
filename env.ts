@@ -7,14 +7,6 @@ export const env = createEnv({
     NODE_ENV: z.enum(["development", "test", "production"]).default("test"),
   },
   server: {
-    /**
-     * Deployment tier. Anything other than "prod" is treated as non-production,
-     * which is what gates the viewport debug overlay (ported from _debug.scss).
-     * Note: the legacy `head.njk` compared against "production" while the SCSS
-     * compared against "prod" -- that inconsistency is the known bug the port
-     * doc calls out, so "prod" is the single sentinel value here.
-     */
-    ENVIRONMENT: z.enum(["dev", "int", "prod"]).default("dev"),
     /** Public origin of this client. Used as Metadata.metadataBase. */
     ROOT_DOMAIN: z.url(),
     /** Craft CMS GraphQL endpoint. */
@@ -36,5 +28,3 @@ export const env = createEnv({
     NODE_ENV: process.env.NODE_ENV,
   },
 });
-
-export const isProduction = env.ENVIRONMENT === "prod";

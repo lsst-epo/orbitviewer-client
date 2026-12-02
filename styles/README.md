@@ -59,8 +59,8 @@ WebGL app actually requires.
 ## Where the tokens came from
 
 `variables.css` is a 1:1 port of the legacy's token sheet, with two changes:
-the viewport and touch indicator blocks are plain media queries rather than
-mixin includes, and **breakpoint values are inlined at each query** — custom
+the viewport and touch indicator variables, which only fed a debug readout,
+are left out, and **breakpoint values are inlined at each query** — custom
 media queries are not available without PostCSS, and Turbopack uses Lightning
 CSS.
 
