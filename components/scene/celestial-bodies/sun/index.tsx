@@ -7,6 +7,7 @@ import { KM2AU, PLANET_SCALE, SUN_RADIUS } from "@/lib/solar/constants";
 import { useSolarClock } from "@/contexts/SolarClock";
 import SunMagneticField from "@/components/scene/effects/sun-magnetic-field";
 import { FIRE_LAYER } from "@/components/scene/effects/composite/layers";
+import { useOccluder } from "@/components/scene/celestial-bodies/label/occluders";
 import vertexShader from "./sun.vert";
 import fragmentShader from "./sun.frag";
 
@@ -91,6 +92,8 @@ const Sun: FunctionComponent<SunProps> = ({ scale = 1 }) => {
   });
 
   const radius = SUN_SCENE_RADIUS * scale;
+
+  useOccluder("sun", bodyRef, radius);
 
   return (
     <group scale={radius}>

@@ -269,6 +269,7 @@ const Scene: FunctionComponent = () => {
               perturbations={perturbations}
               cloudsMap={id === "earth" ? cloudsMap : null}
               focusRef={focused?.id === elements.id ? focusTarget : null}
+              occludesLabels
               label={
                 focused?.id === elements.id && !orbitView ? null : (
                   <BodyLabel
