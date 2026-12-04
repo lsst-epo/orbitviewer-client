@@ -33,7 +33,7 @@ const Splash: FunctionComponent<SplashProps> = async ({
 
   return (
     <main className={styles.splash}>
-      <Chrome locale={locale} tour={false} />
+      <Chrome locale={locale} tour={false} share={false} />
       <LandingClock />
 
       <div className={styles.body}>
