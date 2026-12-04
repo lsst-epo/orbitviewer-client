@@ -8,7 +8,7 @@
   grid-template-rows: 1fr auto;
   padding: calc(var(--header-height) + 1rem) var(--site-margin-large)
     var(--site-margin-large);
-  background: rgb(0 0 0 / 40%);
+  background: rgb(0 0 0 / 60%);
 }
 
 .body {
