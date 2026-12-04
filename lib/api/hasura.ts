@@ -14,7 +14,7 @@ export interface OrbitElements {
   e: number;
   q: number;
   rubin_discovery: boolean;
-  object_type: string;
+  object_type: Array<number>;
   epoch_mjd: number;
   peri_time: number;
   argperi: number;
@@ -56,6 +56,28 @@ async function hasuraQuery<T>(
 
   return result.data;
 }
+
+/**
+ * The `mpc_orbits` selection behind `OrbitElements`. The plain `a`, mean
+ * anomaly and mean motion columns are empty; the `_rubin` ones match the
+ * dataset files.
+ */
+const ORBIT_FIELDS = `
+  a: a_rubin
+  mean_anomaly: mean_anomaly_rubin
+  mean_motion: mean_motion_rubin
+  node
+  i
+  e
+  q
+  rubin_discovery
+  object_type
+  epoch_mjd
+  peri_time
+  argperi
+  mpcdesignation: packed_primary_provisional_designation
+  fulldesignation: unpacked_primary_provisional_designation
+`;
 
 export interface SearchFilters {
   /** Object type codes to include. 0 is always included (unclassified). */
@@ -103,20 +125,7 @@ export async function searchSolarElements(
         }
         limit: $limit
       ) {
-        a: a_rubin
-        mean_anomaly: mean_anomaly_rubin
-        mean_motion: mean_anomaly_rubin
-        node
-        i
-        e
-        q
-        rubin_discovery
-        object_type
-        epoch_mjd
-        peri_time
-        argperi
-        mpcdesignation: packed_primary_provisional_designation
-        fulldesignation: unpacked_primary_provisional_designation
+        ${ORBIT_FIELDS}
       }
     }
   `;
@@ -168,4 +177,50 @@ export async function getClassificationRanges(): Promise<
   };
 
   return json.classification_ranges ?? [];
+}
+
+/**
+ * One object by its packed or unpacked designation. Exact case wins, since
+ * packed designations are base 62 (`A` and `a` differ); the case-insensitive
+ * fallback mirrors `resolveObject`. The caller must reject `%` and `_`, which
+ * `_ilike` reads as wildcards.
+ */
+export async function getSolarElement(
+  designation: string
+): Promise<OrbitElements | undefined> {
+  const query = `
+    query GetOrbit($designation: String!) {
+      exact: mpc_orbits(
+        where: {
+          _or: [
+            { packed_primary_provisional_designation: { _eq: $designation } }
+            { unpacked_primary_provisional_designation: { _eq: $designation } }
+          ]
+        }
+        limit: 1
+      ) {
+        ${ORBIT_FIELDS}
+      }
+      loose: mpc_orbits(
+        where: {
+          _or: [
+            { packed_primary_provisional_designation: { _ilike: $designation } }
+            { unpacked_primary_provisional_designation: { _ilike: $designation } }
+          ]
+        }
+        limit: 1
+      ) {
+        ${ORBIT_FIELDS}
+      }
+    }
+  `;
+
+  const data = await hasuraQuery<{
+    exact: Array<OrbitElements>;
+    loose: Array<OrbitElements>;
+  }>(query, { designation }, { next: { revalidate: 3600 } });
+
+  if (!data) throw new Error("Object lookup failed");
+
+  return data.exact[0] ?? data.loose[0];
 }

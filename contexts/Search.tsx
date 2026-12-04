@@ -14,6 +14,7 @@ import {
 import type { OrbitElements } from "@/lib/solar/types";
 import { matchesFilters, type ObjectFilters } from "@/lib/solar/filters";
 import { useSolarData } from "@/contexts/SolarData";
+import { useCatalogueObjects } from "@/contexts/CatalogueObjects";
 
 /** Below this, searching is not useful and the catalogue query is refused. */
 export const MIN_QUERY_LENGTH = 2;
@@ -51,6 +52,7 @@ const SearchProvider: FunctionComponent<
   PropsWithChildren<SearchProviderProps>
 > = ({ children, filters, additionalElements = [] }) => {
   const { elements } = useSolarData();
+  const { remember } = useCatalogueObjects();
 
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
@@ -119,6 +121,7 @@ const SearchProvider: FunctionComponent<
         return response.json() as Promise<{ results: Array<OrbitElements> }>;
       })
       .then((data) => {
+        remember(data.results ?? []);
         setCatalogueResults(
           (data.results ?? []).filter((element) =>
             matchesFilters(element, filters)
@@ -132,7 +135,7 @@ const SearchProvider: FunctionComponent<
         setError("unavailable");
         setSearching(false);
       });
-  }, [query, filters]);
+  }, [query, filters, remember]);
 
   const clear = useCallback(() => {
     abortRef.current?.abort();

@@ -5,6 +5,10 @@ import type { OrbitElements } from "@/lib/solar/types";
  * from `ObjectPage.ts`; see README for why case matters.
  */
 
+/** The Sun answers to either id and is drawn by the scene, not looked up. */
+export const isSunId = (id: string | undefined): boolean =>
+  ["sol", "sun"].includes((id ?? "").toLowerCase());
+
 export interface ResolvableObject {
   id: string;
   fulldesignation?: string;

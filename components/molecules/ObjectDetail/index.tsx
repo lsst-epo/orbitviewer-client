@@ -11,12 +11,14 @@ import {
 } from "@/contexts/Explorer";
 import { useSolarData } from "@/contexts/SolarData";
 import { useSolarClock } from "@/contexts/SolarClock";
+import { useCatalogueObjects } from "@/contexts/CatalogueObjects";
 import { resolveObject, resolveCraftFor } from "@/lib/explorer/resolveObject";
 import { supportsViewToggle, viewFor } from "@/lib/explorer/searchParams";
 import { fromPlanetElements } from "@/lib/solar/elements";
 import { calculateRanges, type Range } from "@/lib/solar/categories";
 import { CATEGORY_LABELS } from "@/lib/solar/categoryLabels";
 import { categoryColorMap } from "@/lib/solar/categoryColors";
+import { craftCategory } from "@/lib/solar/solarItems";
 import {
   distanceFromEarth,
   distanceFromSun,
@@ -108,6 +110,7 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
     classificationRanges,
   } = useExplorer();
   const { elements: mpcElements } = useSolarData();
+  const { objects: catalogueObjects, pending } = useCatalogueObjects();
   const { displayDate } = useSolarClock();
 
   const mounted = useMounted();
@@ -119,8 +122,8 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
   );
 
   const object = useMemo(
-    () => resolveObject(params.object, [bodies, mpcElements]),
-    [params.object, bodies, mpcElements]
+    () => resolveObject(params.object, [bodies, mpcElements, catalogueObjects]),
+    [params.object, bodies, mpcElements, catalogueObjects]
   );
 
   const craft = useMemo(
@@ -143,14 +146,19 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
     [categories]
   );
 
+  // Craft's category wins, as it does for the scene's named objects: the
+  // dataset leaves some curated objects unclassified, and those resolve to
+  // "asteroids" -- see lib/solar README.
+  const category = (craft && craftCategory(craft)) || object?.category;
+
   const ranges = useMemo(() => {
-    if (!object) return null;
+    if (!category) return null;
 
     const forProperty = (property: string) =>
-      calculateRanges(property, classificationRanges, bodies)[object.category];
+      calculateRanges(property, classificationRanges, bodies)[category];
 
     return { a: forProperty("a"), e: forProperty("e"), i: forProperty("i") };
-  }, [object, classificationRanges, bodies]);
+  }, [category, classificationRanges, bodies]);
 
   if (!params.object) return null;
 
@@ -159,13 +167,14 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
       <div className={styles.detail}>
         <BackButton label={t("core.back")} onClick={closeObject} />
         <p className={styles.empty}>
-          {t("search.not_found", { query: params.object })}
+          {pending
+            ? t("core.loading")
+            : t("search.not_found", { query: params.object })}
         </p>
       </div>
     );
   }
 
-  const category = object?.category;
   const label = category ? CATEGORY_LABELS[category] : null;
   const diameter = diameterOf(craft);
   const description = craft?.textBody?.html;
