@@ -174,6 +174,14 @@ radius on desktop and 1.5 on mobile; an orbit framing by one orbit radius.
 These are the legacy's `offsetObject` and `offsetOrbit`, eased in and out at
 the follow rate.
 
+**The shift keeps its share of the screen as the reader zooms.** A fixed shift
+in scene units grows on screen as the camera closes in. At the nearest orbit
+zoom it pushed the orbit's centre almost to the screen edge, so zooming seemed
+to head into empty space. The shift is eased as a share of the viewing distance
+and scaled by the current distance when applied. Easing it in scene units
+instead would swing the view far out to the side during a fly-to, while the
+distance is still large.
+
 **It is a lens shift (`setViewOffset`), not a camera move.** The legacy
 translates the camera sideways after the controls update and back before the
 next one. That cannot work here: drei's `<Html>` labels project themselves at
