@@ -24,6 +24,7 @@ import ObjectDetail from "@/components/molecules/ObjectDetail";
 import ObjectsPanel from "@/components/molecules/Objects";
 import TimeMachine from "@/components/molecules/TimeMachine";
 import MapControls from "@/components/molecules/MapControls";
+import { zoomAllowed } from "@/lib/explorer/searchParams";
 import Onboarding from "@/components/organisms/Onboarding";
 import PerformanceModal from "@/components/organisms/PerformanceModal";
 import Wizard, { wizardDismissed } from "@/components/organisms/Wizard";
@@ -252,7 +253,13 @@ const Explorer: FunctionComponent<PropsWithChildren<ExplorerProps>> = ({
 
       {children}
 
-      <MapControls locale={locale} shifted={!tour && Boolean(params.object)} />
+      <MapControls
+        locale={locale}
+        shifted={!tour && Boolean(params.object)}
+        zoom={
+          tour ? "hidden" : zoomAllowed(params, tour) ? "enabled" : "disabled"
+        }
+      />
 
       <DatasetLoader locale={locale} />
     </>
