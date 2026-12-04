@@ -54,12 +54,19 @@ const FRAMING = {
 };
 
 /**
- * Sideways shift of an orbit framing, in framing radii along the camera's own
- * axes, so the orbit clears the detail panel. See README.
+ * Sideways shift of a framing, in framing radii along the camera's own axes,
+ * so the body or orbit clears the detail panel. The legacy's `offsetObject`
+ * and `offsetOrbit`. See README.
  */
-const ORBIT_OFFSET = {
-  desktop: new Vector2(-1, 0),
-  mobile: new Vector2(0, -1),
+const FRAMING_OFFSET = {
+  object: {
+    desktop: new Vector2(-1, 0),
+    mobile: new Vector2(0, -1.5),
+  },
+  orbit: {
+    desktop: new Vector2(-1, 0),
+    mobile: new Vector2(0, -1),
+  },
 };
 
 const MOBILE_MAX_WIDTH = 768;
@@ -118,7 +125,7 @@ const SHIFT_EPSILON = 0.01;
 /**
  * Shifts the view as if the camera had moved `shift` scene units along its own
  * x/y axes, measured at the pivot's depth. A lens shift rather than a real move
- * -- see README, "The orbit framing is shifted off the panel".
+ * -- see README, "Framings are shifted off the panel".
  */
 const applyShift = (
   camera: PerspectiveCamera,
@@ -333,8 +340,10 @@ const Camera: FunctionComponent<CameraProps> = ({
       driveControls(controls);
     }
 
-    if (target?.framing === "orbit") {
-      desiredShift.copy(ORBIT_OFFSET[viewport]).multiplyScalar(target.radius);
+    if (target) {
+      desiredShift
+        .copy(FRAMING_OFFSET[target.framing][viewport])
+        .multiplyScalar(target.radius);
     } else {
       desiredShift.set(0, 0);
     }

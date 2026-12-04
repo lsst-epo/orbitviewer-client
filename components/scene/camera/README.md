@@ -166,11 +166,13 @@ recentre have settled, the limits open to the legacy's near and far for that
 orbit. From then on the camera moves with the pivot itself, since the limits no
 longer pull it along. A new target or a recentre pins it again.
 
-## The orbit framing is shifted off the panel
+## Framings are shifted off the panel
 
-When a target is framed on its orbit, the view is shifted by one framing radius
-so the orbit clears the detail panel — right on desktop, up on mobile. This is
-the legacy's `offsetOrbit`, eased in and out at the follow rate.
+When a target is framed, the view is shifted so the body or its orbit clears
+the detail panel: right on desktop, up on mobile. A close-up shifts by one body
+radius on desktop and 1.5 on mobile; an orbit framing by one orbit radius.
+These are the legacy's `offsetObject` and `offsetOrbit`, eased in and out at
+the follow rate.
 
 **It is a lens shift (`setViewOffset`), not a camera move.** The legacy
 translates the camera sideways after the controls update and back before the
