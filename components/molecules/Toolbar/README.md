@@ -25,9 +25,17 @@ under it that makes the mark and the rail read as one panel.
 The edge is `gradient_border` — a masked 1px border, brighter at the top.
 
 On narrow viewports the toolbar becomes a bottom bar spanning the width,
-keeping the glass. It is hidden there while an object is open. The object
-detail takes the bottom of the screen, and the legacy hides the toolbar in the
-same case.
+keeping the glass.
+
+While an object is open it fades out at every width and is then hidden, so its
+controls leave the tab order. Closing the object brings it straight back.
+
+## Spacing follows the legacy's nested list
+
+The legacy wraps the three panel items in a list of their own, padded at both
+levels, with Tours outside it. This list is flat, so the item padding
+reproduces that spacing: the panel items are inset further than Tours, with a
+small extra gap above Tours.
 
 ## The panel is a sibling, not a child
 
