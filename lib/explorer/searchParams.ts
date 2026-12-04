@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isPlanetId } from "@/lib/solar/planets";
+import { isSunId } from "./resolveObject";
 
 /**
  * The /explorer search-param vocabulary, and the source of truth for what the
@@ -165,3 +166,15 @@ export function mergeExplorerParams(
 
   return merged.toString();
 }
+
+/**
+ * Whether the reader may zoom: never on a tour, and not while a body is framed
+ * close up. The Sun has no orbit framing, so it counts as close up. Shared by
+ * the camera and the zoom buttons, which must agree -- see
+ * `components/scene/camera` README.
+ */
+export const zoomAllowed = (
+  { object, view }: Pick<ExplorerParams, "object" | "view">,
+  tour: boolean
+): boolean =>
+  !tour && !(object && (isSunId(object) || viewFor(view, object) === "object"));

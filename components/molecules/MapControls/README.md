@@ -30,6 +30,12 @@ Things to know about that capture:
   Anything that ends the press without one of those would leave the camera
   travelling on its own.
 
+## The zoom buttons follow `zoomAllowed`
+
+Hidden on a tour, and disabled on a close-up. A disabled button gets no
+release, so turning one off also releases any zoom it was holding. The legacy
+has no disabled style for these, so they are dimmed to 40% with no hover ring.
+
 ## Fullscreen state is read from the document
 
 Not tracked locally: Escape leaves fullscreen without firing any click of

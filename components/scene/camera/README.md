@@ -129,9 +129,15 @@ evidence.
 
 ## Recentre, zoom and deselection
 
-- **Recentre is ignored while a body is followed.** The camera is already
-  framing what the reader asked for, and the legacy's own recentre likewise
-  only reset the zoom level in that case.
+- **Recentre goes to a default view, including on a followed body.** With
+  nothing followed it glides back to the default position. On a body it turns
+  the view to the default position's direction from the Sun, at the body's
+  default distance. The glide is eased as an offset from the pivot, so a
+  moving body does not leave it trailing behind.
+- **Recentre requests are React state, not a ref write.** A tour step changes
+  the focus and requests a recentre together. A ref write reached the camera a
+  frame before the new target, so the request finished on the old body. As
+  state, it commits in the same render.
 - **Held zoom moves the camera along its line of sight**, rather than going
   through OrbitControls' own dolly, which is private in three's build and not
   reachable from here. Taking manual control cancels a glide in progress
@@ -148,11 +154,33 @@ evidence.
 Damping gives the drift the legacy applied by lerping toward its target every
 frame.
 
-## The orbit framing is shifted off the panel
+## Zoom is allowed only where `zoomAllowed` says
 
-When a target is framed on its orbit, the view is shifted by one framing radius
-so the orbit clears the detail panel — right on desktop, up on mobile. This is
-the legacy's `offsetOrbit`, eased in and out at the follow rate.
+Never on a tour. Not on a close-up, meaning a body in the Object view, or the
+Sun. The rule covers the buttons, the wheel and pinch alike, through
+`enableZoom`.
+
+While following a target, the distance is pinned to the framing's default,
+which clamps out every zoom. On an orbit framing, once the fly-to and any
+recentre have settled, the limits open to the legacy's near and far for that
+orbit. From then on the camera moves with the pivot itself, since the limits no
+longer pull it along. A new target or a recentre pins it again.
+
+## Framings are shifted off the panel
+
+When a target is framed, the view is shifted so the body or its orbit clears
+the detail panel: right on desktop, up on mobile. A close-up shifts by one body
+radius on desktop and 1.5 on mobile; an orbit framing by one orbit radius.
+These are the legacy's `offsetObject` and `offsetOrbit`, eased in and out at
+the follow rate.
+
+**The shift keeps its share of the screen as the reader zooms.** A fixed shift
+in scene units grows on screen as the camera closes in. At the nearest orbit
+zoom it pushed the orbit's centre almost to the screen edge, so zooming seemed
+to head into empty space. The shift is eased as a share of the viewing distance
+and scaled by the current distance when applied. Easing it in scene units
+instead would swing the view far out to the side during a fly-to, while the
+distance is still large.
 
 **It is a lens shift (`setViewOffset`), not a camera move.** The legacy
 translates the camera sideways after the controls update and back before the

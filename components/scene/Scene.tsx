@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, type FunctionComponent } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Vector3 } from "three";
 import { KM2AU, PLANET_SCALE } from "@/lib/solar/constants";
-import { resolveObject } from "@/lib/explorer/resolveObject";
+import { isSunId, resolveObject } from "@/lib/explorer/resolveObject";
+import { useCatalogueObjects } from "@/contexts/CatalogueObjects";
 import { orbitFraming } from "@/components/scene/effects/orbital-path/buildPath";
 import type { CameraTarget } from "@/components/scene/camera";
 import { fromPlanetElements, categoryFromTypeCode } from "@/lib/solar/elements";
@@ -13,7 +14,7 @@ import { resolveNamedObjects } from "@/lib/solar/solarItems";
 import { matchesFilters, type ObjectFilters } from "@/lib/solar/filters";
 import { ALL_CATEGORIES } from "@/lib/solar/categoryLabels";
 import { PlanetRadiusMap, isPlanetId } from "@/lib/solar/planets";
-import { viewFor } from "@/lib/explorer/searchParams";
+import { viewFor, zoomAllowed } from "@/lib/explorer/searchParams";
 import { isTourPath } from "@/lib/tours";
 import { usePathname } from "@/lib/i18n/navigation";
 import type { PerturbationContext } from "@/lib/solar/orbits";
@@ -67,9 +68,11 @@ const Scene: FunctionComponent = () => {
     elements: craftElements,
   } = useExplorer();
   const { elements: mpcElements, quality, datasetQuality } = useSolarData();
+  const { objects: catalogueObjects } = useCatalogueObjects();
 
+  const tour = isTourPath(usePathname());
   // A tour owns the focus, so nothing in the scene may take it.
-  const onSelect = isTourPath(usePathname()) ? undefined : openObject;
+  const onSelect = tour ? undefined : openObject;
 
   const cloudsMap = useEarthClouds(quality);
 
@@ -123,12 +126,11 @@ const Scene: FunctionComponent = () => {
 
   /** The object named in the URL, resolved across every source we hold. */
   const focused = useMemo(
-    () => resolveObject(params.object, [all, mpcElements]),
-    [params.object, all, mpcElements]
+    () => resolveObject(params.object, [all, mpcElements, catalogueObjects]),
+    [params.object, all, mpcElements, catalogueObjects]
   );
 
-  const focusedSun =
-    !focused && ["sol", "sun"].includes((params.object ?? "").toLowerCase());
+  const focusedSun = !focused && isSunId(params.object);
 
   const focusTarget = useRef<CameraTarget | null>(null);
   if ((focused || focusedSun) && !focusTarget.current) {
@@ -191,6 +193,7 @@ const Scene: FunctionComponent = () => {
     <>
       <ClockDriver />
       <Camera
+        zoomable={zoomAllowed(params, tour)}
         targetRef={
           orbitTarget
             ? orbitTargetRef

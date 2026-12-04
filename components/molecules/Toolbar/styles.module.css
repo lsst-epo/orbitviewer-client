@@ -9,6 +9,20 @@
   background: var(--surface-glass);
   border-radius: var(--corner-large);
   backdrop-filter: blur(var(--backdrop-blur));
+  transition:
+    opacity 0.3s var(--easing-default),
+    visibility 0s;
+}
+
+/* Hidden as well as transparent, once faded, so its controls leave the tab
+   order. */
+.besideDetail {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.3s var(--easing-default),
+    visibility 0s 0.3s;
 }
 
 .toolbar::before {
@@ -30,52 +44,58 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+/* The legacy nests the three panel items in a list of their own, padded at
+   both levels; this reproduces its spacing on one flat list. */
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--site-margin-xsmall);
-  padding: 4px 0;
+  padding: 0.25rem 0;
   margin: 0;
   list-style: none;
 }
 
 .item {
   display: block;
+  padding: 0.25rem 0.5rem;
+}
+
+.item:first-child {
+  padding-top: 0.5rem;
 }
 
 .spaced {
-  margin-top: var(--site-margin-large);
+  padding: 0.25rem;
+  margin-top: 0.25rem;
 }
 
 .link {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0.125rem;
   align-items: center;
   justify-content: center;
-  width: var(--toolbar-width);
-  padding: var(--site-margin-xsmall);
+  width: 100%;
+  padding: 0.375rem 0.5rem;
   font-family: inherit;
-  font-size: var(--font-size-xs, 0.75rem);
-  color: var(--color-text-low);
+  font-size: 0.875rem;
+  color: var(--color-button-text);
   text-decoration: none;
   cursor: pointer;
   background: none;
   border: 1px solid transparent;
   border-radius: var(--corner-medium);
-  transition:
-    color 0.2s var(--easing-default),
-    background-color 0.2s var(--easing-default);
+  transition: all 0.3s var(--easing-default);
 }
 
-.link:hover {
-  color: var(--color-button-text-hover);
-  background-color: var(--color-button-bg-hover);
+.link:hover,
+.link:focus-visible {
+  background-color: rgb(var(--color-white-rgb) / 10%);
+  border-color: rgb(var(--color-white-rgb) / 35%);
 }
 
 .link svg {
-  width: 24px;
-  height: 24px;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .iconWrap {
@@ -94,12 +114,12 @@
 }
 
 .active {
-  color: var(--color-turquoise-200);
-  background-color: var(--color-turquoise-800);
+  color: var(--color-button-text-hover);
+  background-color: var(--color-button-bg-hover);
 }
 
 .label {
-  line-height: 1.2;
+  line-height: 1.25rem;
   text-align: center;
 }
 
@@ -108,12 +128,6 @@
     inset: auto var(--site-margin-large) var(--site-margin-large)
       var(--site-margin-large);
     width: auto;
-  }
-
-  /* The object detail takes the bottom of the screen; the legacy hides the
-     toolbar there too. */
-  .besideDetail {
-    visibility: hidden;
   }
 
   .head {
@@ -125,7 +139,10 @@
     justify-content: space-around;
   }
 
+  .item,
+  .item:first-child,
   .spaced {
+    padding: 0.25rem;
     margin-top: 0;
   }
 
