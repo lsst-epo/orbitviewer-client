@@ -174,9 +174,11 @@ const Camera: FunctionComponent<CameraProps> = ({
 
   const offset = useMemo(() => new Vector3(), []);
 
-  /** Shift currently applied to the view, in scene units, eased. */
+  /** Shift applied to the view, as a share of the viewing distance, eased. */
   const appliedShift = useMemo(() => new Vector2(), []);
   const desiredShift = useMemo(() => new Vector2(), []);
+  /** `appliedShift` in scene units, for this frame. */
+  const scaledShift = useMemo(() => new Vector2(), []);
 
   /** Whether this target has had its distance ceiling collapsed. See README. */
   const framedTarget = useRef<CameraTarget | null>(null);
@@ -340,20 +342,21 @@ const Camera: FunctionComponent<CameraProps> = ({
       driveControls(controls);
     }
 
-    if (target) {
+    // Eased as a share of the viewing distance, then scaled by it, so the
+    // shift keeps its place on screen through a zoom and a fly-to -- see
+    // README.
+    if (target && range) {
       desiredShift
         .copy(FRAMING_OFFSET[target.framing][viewport])
-        .multiplyScalar(target.radius);
+        .multiplyScalar(target.radius / range.distance);
     } else {
       desiredShift.set(0, 0);
     }
     appliedShift.lerp(desiredShift, FOLLOW_EASING);
-    applyShift(
-      camera as PerspectiveCamera,
-      controls.target,
-      appliedShift,
-      size
-    );
+    scaledShift
+      .copy(appliedShift)
+      .multiplyScalar(camera.position.distanceTo(controls.target));
+    applyShift(camera as PerspectiveCamera, controls.target, scaledShift, size);
   }, CAMERA_PRIORITY);
 
   return (
