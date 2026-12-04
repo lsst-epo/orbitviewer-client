@@ -12,7 +12,9 @@ import styles from "./styles.module.css";
 const Chrome: FunctionComponent<{
   locale: string;
   tour: boolean;
-}> = ({ locale, tour }) => {
+  /** Off where there is nothing worth sharing, such as the home screen. */
+  share?: boolean;
+}> = ({ locale, tour, share = true }) => {
   const { quality, setQuality } = useSolarData();
   const { t } = useClientTranslation(locale);
   const [sharing, setSharing] = useState(false);
@@ -31,11 +33,17 @@ const Chrome: FunctionComponent<{
 
       <Navigation
         locale={locale}
-        onShare={() => setSharing(true)}
+        onShare={share ? () => setSharing(true) : undefined}
         quality={tour ? undefined : quality}
         onQualityChange={tour ? undefined : setQuality}
       />
-      <Share locale={locale} open={sharing} onClose={() => setSharing(false)} />
+      {share && (
+        <Share
+          locale={locale}
+          open={sharing}
+          onClose={() => setSharing(false)}
+        />
+      )}
     </>
   );
 };
