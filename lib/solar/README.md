@@ -125,6 +125,10 @@ both hold a value, and the five that differ are exactly the `[0]` rows — among
 them Ka`epaoka`awela and Arrokoth, which would otherwise draw as plain
 asteroids rather than a Trojan and a TNO.
 
+The object detail pane applies the same rule: it shows Craft's category when
+the entry has one, and the dataset's otherwise, so the pane, the comparison
+bars and the scene agree.
+
 Matching is **case-sensitive**: MPC packed designations encode their cycle
 count in base 62, where `A` is 10 and `a` is 36, so `K15Bo9Z` and `K15BO9Z` are
 different objects.

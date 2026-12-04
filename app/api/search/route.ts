@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { searchSolarElements, type ObjectTypeCode } from "@/lib/api/hasura";
-import { CategoryTypeMap, fromHasuraElements } from "@/lib/solar/elements";
+import {
+  CategoryTypeMap,
+  categoryFromTypeCodes,
+  fromHasuraElements,
+} from "@/lib/solar/elements";
 import type { SolarCategory } from "@/lib/solar/types";
 
 /** Hard ceiling regardless of what the caller asks for. */
@@ -40,7 +44,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     });
 
     return NextResponse.json({
-      results: rows.map((row) => fromHasuraElements(row)),
+      results: rows.map((row) =>
+        fromHasuraElements(
+          row,
+          categoryFromTypeCodes(row.object_type) ?? undefined
+        )
+      ),
     });
   } catch (cause) {
     console.error("Object search failed", cause);

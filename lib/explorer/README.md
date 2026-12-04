@@ -90,6 +90,18 @@ count in base 62, where `A` is 10 and `a` is 36. The case-insensitive second
 pass exists only so links produced while the id was being lowercased still
 resolve, and can be removed once none are expected in circulation.
 
+## Cloud objects are kept, and fetched when a link names one
+
+The detail pane and the scene resolve `object` against the planets, the
+downloaded dataset, and `CatalogueObjects`. That store holds cloud search
+results, so opening one needs no request. When none of the three has the id (a
+reload, or a shared link), it waits for the dataset to finish loading, then
+asks `/api/object/{id}` once. The pane reads "Loading…" until that settles, and
+a miss is remembered so it is never asked again.
+
+The route matches exact case before ignoring it, for the same base-62 reason as
+above.
+
 ## Writing params
 
 URL writes happen in an effect on the params object, never inside a state

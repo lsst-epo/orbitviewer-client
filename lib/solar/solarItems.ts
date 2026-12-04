@@ -34,7 +34,7 @@ export interface NamedObject {
 }
 
 /** Craft's category slug for an entry, when it has one we recognise. */
-function craftCategory(entry: SolarItemEntry): SolarCategory | null {
+export function craftCategory(entry: SolarItemEntry): SolarCategory | null {
   const slug = entry.elementCategory?.[0]?.slug;
   return slug && isSolarCategory(slug) ? slug : null;
 }

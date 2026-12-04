@@ -11,6 +11,7 @@ import ExplorerProvider, {
   type ExplorerProviderProps,
 } from "@/contexts/Explorer";
 import SolarDataProvider from "@/contexts/SolarData";
+import CatalogueObjectsProvider from "@/contexts/CatalogueObjects";
 import CaptureProvider from "@/contexts/Capture";
 import BenchmarkProvider from "@/contexts/Benchmark";
 import SceneControlsProvider from "@/contexts/SceneControls";
@@ -40,23 +41,27 @@ const ViewerState: FunctionComponent<PropsWithChildren<ViewerProps>> = ({
   return (
     <ExplorerProvider initialParams={initialParams} {...data}>
       <SolarDataProvider dataFileUrls={data.dataFileUrls}>
-        <CaptureProvider>
-          <BenchmarkProvider>
-            <SceneControlsProvider landing={landing}>
-              <SolarClockProvider
-                initialDate={
-                  initialParams.date ? new Date(initialParams.date) : undefined
-                }
-                initialHoursPerSecond={initialParams.timeScale ?? 0}
-              >
-                <div className={styles.viewer}>
-                  <SceneCanvas />
-                  {children}
-                </div>
-              </SolarClockProvider>
-            </SceneControlsProvider>
-          </BenchmarkProvider>
-        </CaptureProvider>
+        <CatalogueObjectsProvider>
+          <CaptureProvider>
+            <BenchmarkProvider>
+              <SceneControlsProvider landing={landing}>
+                <SolarClockProvider
+                  initialDate={
+                    initialParams.date
+                      ? new Date(initialParams.date)
+                      : undefined
+                  }
+                  initialHoursPerSecond={initialParams.timeScale ?? 0}
+                >
+                  <div className={styles.viewer}>
+                    <SceneCanvas />
+                    {children}
+                  </div>
+                </SolarClockProvider>
+              </SceneControlsProvider>
+            </BenchmarkProvider>
+          </CaptureProvider>
+        </CatalogueObjectsProvider>
       </SolarDataProvider>
     </ExplorerProvider>
   );
