@@ -77,6 +77,11 @@ const ZOOM_RAMP = 10_000;
 /** The recentre glide, and the distance at which it is done. */
 const RECENTER_EASING = 0.08;
 const RECENTER_THRESHOLD = 1;
+/** Done recentring on a body within this fraction of the viewing distance. */
+const RECENTER_TOLERANCE = 0.01;
+
+/** Recentring on a body views it from here, as the default view does the Sun. */
+const DEFAULT_DIRECTION = DEFAULT_CAMERA_POSITION.clone().sub(HOME).normalize();
 
 export interface CameraTarget {
   /** Live world position. Written every frame by the focused body. */
@@ -95,6 +100,8 @@ export interface CameraProps {
    */
   targetRef?: RefObject<CameraTarget | null>;
   enabled?: boolean;
+  /** From `zoomAllowed`; covers the buttons, the wheel and pinch alike. */
+  zoomable?: boolean;
 }
 
 /** Zoom speed at the camera's current distance. */
@@ -148,11 +155,12 @@ const driveControls = (controls: OrbitControlsImpl): void => {
 const Camera: FunctionComponent<CameraProps> = ({
   targetRef,
   enabled = true,
+  zoomable = true,
 }) => {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
-  const { zoomRef, recenterRef, landing } = useSceneControls();
+  const { zoomRef, recenterRef, recenterRequest, landing } = useSceneControls();
 
   /** The flight out of the splash happens once per visit. */
   const hasLeftLanding = useRef(!landing);
@@ -166,6 +174,11 @@ const Camera: FunctionComponent<CameraProps> = ({
   /** Whether this target has had its distance ceiling collapsed. See README. */
   const framedTarget = useRef<CameraTarget | null>(null);
 
+  /** The arrived orbit framing's limits are open to the reader's zoom. */
+  const zoomFree = useRef(false);
+  const desiredOffset = useMemo(() => new Vector3(), []);
+  const pivotBefore = useMemo(() => new Vector3(), []);
+
   // A layout effect, not an effect: see README, "The first frame".
   useLayoutEffect(() => {
     camera.position.copy(
@@ -175,6 +188,11 @@ const Camera: FunctionComponent<CameraProps> = ({
     // Mount only: `landing` changing later is the flight below, not a jump.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [camera]);
+
+  // Committed with the target it is meant for -- see README, "Recentre".
+  useLayoutEffect(() => {
+    if (recenterRequest > 0) recenterRef.current = true;
+  }, [recenterRequest, recenterRef]);
 
   useEffect(() => {
     if (landing || hasLeftLanding.current) return;
@@ -189,9 +207,36 @@ const Camera: FunctionComponent<CameraProps> = ({
     const target = targetRef?.current ?? null;
     const viewport = size.width <= MOBILE_MAX_WIDTH ? "mobile" : "desktop";
 
-    if (recenterRef.current && target) recenterRef.current = false;
+    const range = target
+      ? (() => {
+          const framing = FRAMING[target.framing][viewport];
+          const near = target.radius * framing.min;
+          const far = target.radius * framing.max;
+          return {
+            near,
+            far,
+            distance: lerp(near, far, 1 - DEFAULT_TARGET_ZOOM),
+          };
+        })()
+      : null;
 
-    if (recenterRef.current) {
+    if (recenterRef.current && target && range) {
+      // Eased as an offset from the pivot, so a moving body does not leave the
+      // glide trailing behind it.
+      offset.copy(camera.position).sub(controls.target);
+      desiredOffset.copy(DEFAULT_DIRECTION).multiplyScalar(range.distance);
+      offset.lerp(desiredOffset, RECENTER_EASING);
+
+      if (
+        offset.distanceTo(desiredOffset) <
+        range.distance * RECENTER_TOLERANCE
+      ) {
+        offset.copy(desiredOffset);
+        recenterRef.current = false;
+      }
+
+      camera.position.copy(controls.target).add(offset);
+    } else if (recenterRef.current) {
       camera.position.lerp(DEFAULT_CAMERA_POSITION, RECENTER_EASING);
       controls.target.lerp(HOME, RECENTER_EASING);
 
@@ -204,7 +249,7 @@ const Camera: FunctionComponent<CameraProps> = ({
       }
     }
 
-    if (zoomRef.current !== 0) {
+    if (zoomable && zoomRef.current !== 0) {
       recenterRef.current = false;
 
       offset.copy(camera.position).sub(controls.target);
@@ -219,41 +264,57 @@ const Camera: FunctionComponent<CameraProps> = ({
         );
     }
 
-    if (target) {
+    if (target && range) {
       if (framedTarget.current !== target) {
         framedTarget.current = target;
+        zoomFree.current = false;
         controls.maxDistance = Math.min(
           controls.maxDistance,
           camera.position.distanceTo(controls.target)
         );
       }
 
-      const framing = FRAMING[target.framing][viewport];
-      const near = target.radius * framing.min;
-      const far = target.radius * framing.max;
-      const distance = lerp(near, far, 1 - DEFAULT_TARGET_ZOOM);
-
       // The lag here is the legacy's elastic tether, not a bug. Do not
       // cancel it -- see README, "The elastic tether is deliberate".
+      pivotBefore.copy(controls.target);
       controls.target.lerp(target.position, FOLLOW_EASING);
-      controls.minDistance = lerp(
-        controls.minDistance,
-        distance,
-        FOLLOW_EASING
-      );
-      controls.maxDistance = lerp(
-        controls.maxDistance,
-        distance,
-        FOLLOW_EASING
-      );
 
-      controls.enabled =
-        enabled &&
+      const arrived =
         controls.target.distanceTo(target.position) < ARRIVAL_THRESHOLD;
+
+      // Only an orbit framing is ever zoomed, and only once the fly-to and any
+      // recentre have settled -- see README, "Zoom".
+      if (!zoomable || target.framing !== "orbit" || recenterRef.current) {
+        zoomFree.current = false;
+      } else if (arrived) {
+        zoomFree.current = true;
+      }
+
+      if (zoomFree.current) {
+        // Open limits no longer pull the camera along, so it moves with the
+        // pivot itself.
+        camera.position.add(pivotBefore.sub(controls.target).negate());
+        controls.minDistance = range.near;
+        controls.maxDistance = range.far;
+      } else {
+        controls.minDistance = lerp(
+          controls.minDistance,
+          range.distance,
+          FOLLOW_EASING
+        );
+        controls.maxDistance = lerp(
+          controls.maxDistance,
+          range.distance,
+          FOLLOW_EASING
+        );
+      }
+
+      controls.enabled = enabled && arrived && !recenterRef.current;
 
       driveControls(controls);
     } else {
       framedTarget.current = null;
+      zoomFree.current = false;
 
       // Deselecting returns the pivot to the Sun. Without it the camera keeps
       // orbiting wherever the last body was -- see README.
@@ -291,6 +352,7 @@ const Camera: FunctionComponent<CameraProps> = ({
       ref={controlsRef}
       enabled={enabled}
       makeDefault
+      enableZoom={zoomable}
       enableDamping
       dampingFactor={0.06}
       // Panning away from the sun loses the frame of reference.

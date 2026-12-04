@@ -6,6 +6,7 @@ import {
   useContext,
   useMemo,
   useRef,
+  useState,
   type FunctionComponent,
   type PropsWithChildren,
 } from "react";
@@ -16,8 +17,14 @@ export type ZoomDirection = -1 | 0 | 1;
 interface SceneControlsValue {
   /** Read every frame by the camera. */
   zoomRef: React.RefObject<ZoomDirection>;
-  /** Set by Recentre, cleared by the camera once it has acted. */
+  /** Set by the camera when a recentre starts, cleared once it is done. */
   recenterRef: React.RefObject<boolean>;
+  /**
+   * Counts recentre requests. State rather than a ref write, so a request
+   * reaches the camera in the same render as any focus change made with it
+   * -- see `components/scene/camera` README.
+   */
+  recenterRequest: number;
   setZoom: (direction: ZoomDirection) => void;
   recenter: () => void;
   /**
@@ -40,13 +47,21 @@ const SceneControlsProvider: FunctionComponent<
     zoomRef.current = direction;
   }, []);
 
+  const [recenterRequest, setRecenterRequest] = useState(0);
   const recenter = useCallback(() => {
-    recenterRef.current = true;
+    setRecenterRequest((count) => count + 1);
   }, []);
 
   const value = useMemo<SceneControlsValue>(
-    () => ({ zoomRef, recenterRef, setZoom, recenter, landing }),
-    [setZoom, recenter, landing]
+    () => ({
+      zoomRef,
+      recenterRef,
+      recenterRequest,
+      setZoom,
+      recenter,
+      landing,
+    }),
+    [recenterRequest, setZoom, recenter, landing]
   );
 
   return (

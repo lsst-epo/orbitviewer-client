@@ -11,16 +11,24 @@ const ZoomButton: FunctionComponent<{
   icon: IconName;
   label: string;
   direction: Exclude<ZoomDirection, 0>;
-}> = ({ icon, label, direction }) => {
+  disabled: boolean;
+}> = ({ icon, label, direction, disabled }) => {
   const { setZoom } = useSceneControls();
 
   useEffect(() => () => setZoom(0), [setZoom]);
+
+  // A disabled button gets no release, so a press held across the switch
+  // would leave the camera travelling.
+  useEffect(() => {
+    if (disabled) setZoom(0);
+  }, [disabled, setZoom]);
 
   return (
     <button
       type="button"
       className={styles.button}
       aria-label={label}
+      disabled={disabled}
       onPointerDown={(event) => {
         setZoom(direction);
 
@@ -45,11 +53,14 @@ interface MapControlsProps {
   locale: string;
   /** The object detail is open, so on a phone the stack clears it. */
   shifted?: boolean;
+  /** Hidden on a tour, disabled on a close-up -- see `zoomAllowed`. */
+  zoom?: "enabled" | "disabled" | "hidden";
 }
 
 const MapControls: FunctionComponent<MapControlsProps> = ({
   locale,
   shifted = false,
+  zoom = "enabled",
 }) => {
   const { t } = useClientTranslation(locale);
   const { recenter } = useSceneControls();
@@ -84,16 +95,22 @@ const MapControls: FunctionComponent<MapControlsProps> = ({
         <Icon name="recenter" aria-hidden />
       </button>
 
-      <ZoomButton
-        icon="zoomIn"
-        label={t("mapcontrols.zoom_in")}
-        direction={-1}
-      />
-      <ZoomButton
-        icon="zoomOut"
-        label={t("mapcontrols.zoom_out")}
-        direction={1}
-      />
+      {zoom !== "hidden" && (
+        <>
+          <ZoomButton
+            icon="zoomIn"
+            label={t("mapcontrols.zoom_in")}
+            direction={-1}
+            disabled={zoom === "disabled"}
+          />
+          <ZoomButton
+            icon="zoomOut"
+            label={t("mapcontrols.zoom_out")}
+            direction={1}
+            disabled={zoom === "disabled"}
+          />
+        </>
+      )}
 
       <button
         type="button"

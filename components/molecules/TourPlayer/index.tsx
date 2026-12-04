@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, type FunctionComponent } from "react";
 import { usePathname, useRouter } from "@/lib/i18n/navigation";
 import useClientTranslation from "@/lib/i18n/client";
 import { useExplorer } from "@/contexts/Explorer";
+import { useSceneControls } from "@/contexts/SceneControls";
 import Button from "@/components/atoms/Button";
 import { closeUpId, slidesOf, type Tour } from "@/lib/tours";
 import SlideBody from "./Slide";
@@ -23,6 +24,7 @@ const TourPlayer: FunctionComponent<TourPlayerProps> = ({
 }) => {
   const { t } = useClientTranslation(locale);
   const { openObject, closeObject } = useExplorer();
+  const { recenter } = useSceneControls();
   const router = useRouter();
   const pathname = usePathname();
   const titleId = useId();
@@ -38,6 +40,12 @@ const TourPlayer: FunctionComponent<TourPlayerProps> = ({
     if (focusId) openObject(focusId);
     else closeObject();
   }, [focusId, openObject, closeObject]);
+
+  // Every step, forward or back, opens on the same view however the reader
+  // turned the last one -- including a step on the same object.
+  useEffect(() => {
+    recenter();
+  }, [pathname, slide, recenter]);
 
   const go = useCallback(
     (next: number) => {

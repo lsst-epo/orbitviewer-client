@@ -129,9 +129,15 @@ evidence.
 
 ## Recentre, zoom and deselection
 
-- **Recentre is ignored while a body is followed.** The camera is already
-  framing what the reader asked for, and the legacy's own recentre likewise
-  only reset the zoom level in that case.
+- **Recentre goes to a default view, including on a followed body.** With
+  nothing followed it glides back to the default position. On a body it turns
+  the view to the default position's direction from the Sun, at the body's
+  default distance. The glide is eased as an offset from the pivot, so a
+  moving body does not leave it trailing behind.
+- **Recentre requests are React state, not a ref write.** A tour step changes
+  the focus and requests a recentre together. A ref write reached the camera a
+  frame before the new target, so the request finished on the old body. As
+  state, it commits in the same render.
 - **Held zoom moves the camera along its line of sight**, rather than going
   through OrbitControls' own dolly, which is private in three's build and not
   reachable from here. Taking manual control cancels a glide in progress
@@ -147,6 +153,18 @@ evidence.
 
 Damping gives the drift the legacy applied by lerping toward its target every
 frame.
+
+## Zoom is allowed only where `zoomAllowed` says
+
+Never on a tour. Not on a close-up, meaning a body in the Object view, or the
+Sun. The rule covers the buttons, the wheel and pinch alike, through
+`enableZoom`.
+
+While following a target, the distance is pinned to the framing's default,
+which clamps out every zoom. On an orbit framing, once the fly-to and any
+recentre have settled, the limits open to the legacy's near and far for that
+orbit. From then on the camera moves with the pivot itself, since the limits no
+longer pull it along. A new target or a recentre pins it again.
 
 ## The orbit framing is shifted off the panel
 

@@ -24,6 +24,11 @@ legacy's `goToGuidedExperienceMode` did on the way through.
 `openObject` writes that param, and the camera and the detail resolution
 already key off it — so **a tour needs no scene API of its own**.
 
+Every step change, forward or back, also recentres. That includes a step that
+stays on the same object, so each step opens on the same view however the
+reader turned the last one. It uses the same `recenter()` as the Recentre
+button.
+
 ## Craft's four block types are each handled
 
 The legacy rendered only the fields that `defaultSlide` carries — `subTitle`,
