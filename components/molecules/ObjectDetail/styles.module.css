@@ -224,7 +224,6 @@
   padding: 2px 8px;
   font-size: 0.75rem;
   color: var(--color-bg);
-  text-transform: uppercase;
   letter-spacing: 0.04em;
   white-space: nowrap;
   background: var(--color-text);

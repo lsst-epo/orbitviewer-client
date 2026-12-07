@@ -46,7 +46,7 @@ const ResultList: FunctionComponent<{
                   : "object.perihelion_distance"
               )}
             >
-              {(element.e < 1 ? element.a : element.q).toFixed(2)} AU
+              {(element.e < 1 ? element.a : element.q).toFixed(2)}au
             </span>
           </button>
         </li>
