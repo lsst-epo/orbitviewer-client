@@ -114,7 +114,9 @@
     "how_far": {
       "title": "¿Qué tan lejos está hoy?",
       "from_sun": "Desde el Sol",
-      "from_earth": "Desde la Tierra"
+      "from_earth": "Desde la Tierra",
+      "closest": "Su punto más cercano",
+      "farthest": "Su punto más lejano"
     },
     "sun_graph": {
       "title": "Distancia promedio desde el Sol",

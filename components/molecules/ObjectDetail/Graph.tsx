@@ -2,6 +2,7 @@
 
 import { useId, type FunctionComponent } from "react";
 import clsx from "clsx/lite";
+import useClientTranslation from "@/lib/i18n/client";
 import Icon, { type IconName } from "@/components/atoms/Icon";
 import type { Range } from "@/lib/solar/categories";
 import styles from "./styles.module.css";
@@ -10,6 +11,7 @@ import styles from "./styles.module.css";
 const EDGE_MARGIN = 0.15;
 
 export interface GraphProps {
+  locale: string;
   label: string;
   /** Shown next to the label -- the legacy put the property name here. */
   detail?: string;
@@ -17,16 +19,21 @@ export interface GraphProps {
   range: Range;
   format: (value: number) => string;
   icons?: [IconName?, IconName?];
+  /** Captions the scale's ends as the closest and farthest points. */
+  showGraphScaleLabels?: boolean;
 }
 
 const Graph: FunctionComponent<GraphProps> = ({
+  locale,
   label,
   detail,
   value,
   range,
   format,
   icons = [],
+  showGraphScaleLabels = false,
 }) => {
+  const { t } = useClientTranslation(locale);
   const labelId = useId();
   const [startIcon, endIcon] = icons;
 
@@ -80,9 +87,29 @@ const Graph: FunctionComponent<GraphProps> = ({
         )}
       </div>
 
-      <div className={styles.graphScale} aria-hidden>
-        <span>{format(range.min)}</span>
-        <span>{format(range.max)}</span>
+      <div
+        className={clsx(
+          styles.graphScale,
+          showGraphScaleLabels && styles.graphScaleCaptioned
+        )}
+        aria-hidden
+      >
+        <div className={styles.graphScaleEnd}>
+          <span>{format(range.min)}</span>
+          {showGraphScaleLabels && (
+            <span className={styles.graphScaleLabel}>
+              {t("object.how_far.closest")}
+            </span>
+          )}
+        </div>
+        <div className={styles.graphScaleEnd}>
+          <span>{format(range.max)}</span>
+          {showGraphScaleLabels && (
+            <span className={styles.graphScaleLabel}>
+              {t("object.how_far.farthest")}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
