@@ -1,17 +1,16 @@
 "use client";
 
 import { useId, type FunctionComponent } from "react";
-import useClientTranslation from "@/lib/i18n/client";
+import { useTranslation } from "react-i18next";
 import Button from "@/components/atoms/Button";
 import styles from "./styles.module.css";
 
 /** Offers to drop to the smallest tier when the scene is struggling. */
 const PerformanceModal: FunctionComponent<{
-  locale: string;
   onAccept: () => void;
   onDismiss: () => void;
-}> = ({ locale, onAccept, onDismiss }) => {
-  const { t } = useClientTranslation(locale);
+}> = ({ onAccept, onDismiss }) => {
+  const { t } = useTranslation();
   const titleId = useId();
   const bodyId = useId();
 

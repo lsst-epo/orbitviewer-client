@@ -2,7 +2,7 @@
 
 import { useMemo, type FunctionComponent } from "react";
 import Button from "@rubin-epo/epo-react-lib/Button";
-import useClientTranslation from "@/lib/i18n/client";
+import { useTranslation } from "react-i18next";
 import { calculateDistanceRanges } from "@/lib/solar/categories";
 import { fromPlanetElements } from "@/lib/solar/elements";
 import RangeSlider from "@/components/atoms/RangeSlider";
@@ -13,8 +13,8 @@ import styles from "./styles.module.css";
 
 type Discovery = NonNullable<ExplorerParams["discovery"]>;
 
-const Filters: FunctionComponent<{ locale: string }> = ({ locale }) => {
-  const { t } = useClientTranslation(locale);
+const Filters: FunctionComponent = () => {
+  const { t } = useTranslation();
   const { params, setParams, classificationRanges, planets } = useExplorer();
 
   const bounds = useMemo(() => {

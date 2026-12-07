@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FunctionComponent } from "react";
 import clsx from "clsx/lite";
-import useClientTranslation from "@/lib/i18n/client";
+import { useTranslation } from "react-i18next";
 import { useSceneControls, type ZoomDirection } from "@/contexts/SceneControls";
 import Icon, { type IconName } from "@/components/atoms/Icon";
 import styles from "./styles.module.css";
@@ -50,7 +50,6 @@ const ZoomButton: FunctionComponent<{
 };
 
 interface MapControlsProps {
-  locale: string;
   /** The object detail is open, so on a phone the stack clears it. */
   shifted?: boolean;
   /** Hidden on a tour, disabled on a close-up -- see `zoomAllowed`. */
@@ -58,11 +57,10 @@ interface MapControlsProps {
 }
 
 const MapControls: FunctionComponent<MapControlsProps> = ({
-  locale,
   shifted = false,
   zoom = "enabled",
 }) => {
-  const { t } = useClientTranslation(locale);
+  const { t } = useTranslation();
   const { recenter } = useSceneControls();
   const [fullscreen, setFullscreen] = useState(false);
 

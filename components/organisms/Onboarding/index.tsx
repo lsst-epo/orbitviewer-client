@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useState, type FunctionComponent } from "react";
 import clsx from "clsx/lite";
-import useClientTranslation from "@/lib/i18n/client";
+import { useLocale } from "next-intl";
+import { useTranslation } from "react-i18next";
 import { useSolarData } from "@/contexts/SolarData";
 import { useBenchmark } from "@/contexts/Benchmark";
 import { OFFERED_QUALITIES } from "@/lib/solar/benchmark";
@@ -15,18 +16,17 @@ import styles from "./styles.module.css";
 const MEGABYTE = 1024 * 1024;
 
 export interface OnboardingProps {
-  locale: string;
   /** Featured tours, at most three, as the legacy's second slide showed. */
   tours: Array<TourSummary>;
   onDismiss: () => void;
 }
 
 const Onboarding: FunctionComponent<OnboardingProps> = ({
-  locale,
   tours,
   onDismiss,
 }) => {
-  const { t } = useClientTranslation(locale);
+  const { t } = useTranslation();
+  const locale = useLocale();
   const { quality, setQuality } = useSolarData();
   const { result, start } = useBenchmark();
   const headingId = useId();

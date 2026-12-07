@@ -2,7 +2,7 @@
 
 import { useId, type FunctionComponent } from "react";
 import clsx from "clsx/lite";
-import useClientTranslation from "@/lib/i18n/client";
+import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "@/components/atoms/Icon";
 import type { Range } from "@/lib/solar/categories";
 import styles from "./styles.module.css";
@@ -11,7 +11,6 @@ import styles from "./styles.module.css";
 const EDGE_MARGIN = 0.15;
 
 export interface GraphProps {
-  locale: string;
   label: string;
   /** Shown next to the label -- the legacy put the property name here. */
   detail?: string;
@@ -24,7 +23,6 @@ export interface GraphProps {
 }
 
 const Graph: FunctionComponent<GraphProps> = ({
-  locale,
   label,
   detail,
   value,
@@ -33,7 +31,7 @@ const Graph: FunctionComponent<GraphProps> = ({
   icons = [],
   showGraphScaleLabels = false,
 }) => {
-  const { t } = useClientTranslation(locale);
+  const { t } = useTranslation();
   const labelId = useId();
   const [startIcon, endIcon] = icons;
 

@@ -105,7 +105,7 @@ const TourPage: FunctionComponent<TourPageProps> = async ({
     .catch(1)
     .parse(Array.isArray(query.slide) ? query.slide[0] : query.slide);
 
-  return <TourPlayer locale={locale} tour={tour} slide={slide} />;
+  return <TourPlayer tour={tour} slide={slide} />;
 };
 
 export default TourPage;

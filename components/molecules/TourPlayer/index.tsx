@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, type FunctionComponent } from "react";
 import { usePathname, useRouter } from "@/lib/i18n/navigation";
-import useClientTranslation from "@/lib/i18n/client";
+import { useTranslation } from "react-i18next";
 import { useExplorer } from "@/contexts/Explorer";
 import { useSceneControls } from "@/contexts/SceneControls";
 import Button from "@/components/atoms/Button";
@@ -11,18 +11,13 @@ import SlideBody from "./Slide";
 import styles from "./styles.module.css";
 
 export interface TourPlayerProps {
-  locale: string;
   tour: Tour;
   /** 1-based, already clamped by the route. */
   slide: number;
 }
 
-const TourPlayer: FunctionComponent<TourPlayerProps> = ({
-  locale,
-  tour,
-  slide,
-}) => {
-  const { t } = useClientTranslation(locale);
+const TourPlayer: FunctionComponent<TourPlayerProps> = ({ tour, slide }) => {
+  const { t } = useTranslation();
   const { openObject, closeObject } = useExplorer();
   const { recenter } = useSceneControls();
   const router = useRouter();
