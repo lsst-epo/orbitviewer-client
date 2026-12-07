@@ -2,7 +2,8 @@
 
 import { useMemo, type CSSProperties, type FunctionComponent } from "react";
 import Image from "next/image";
-import useClientTranslation from "@/lib/i18n/client";
+import { useLocale } from "next-intl";
+import { useTranslation } from "react-i18next";
 import useMounted from "@/lib/hooks/useMounted";
 import {
   useExplorer,
@@ -77,11 +78,9 @@ const DistanceToday: FunctionComponent<{
   label: string;
   value: number;
   range: Range | null;
-  locale: string;
-}> = ({ label, value, range, locale }) =>
+}> = ({ label, value, range }) =>
   range ? (
     <Graph
-      locale={locale}
       label={label}
       value={value}
       range={range}
@@ -105,8 +104,9 @@ const BackButton: FunctionComponent<{
   </button>
 );
 
-const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
-  const { t } = useClientTranslation(locale);
+const ObjectDetail: FunctionComponent = () => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const {
     params,
     setParams,
@@ -292,7 +292,6 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
               a distance and cannot be compared against one. */}
           {object.e < 1 ? (
             <Graph
-              locale={locale}
               label={t("object.sun_graph.title")}
               detail={t("object.sun_graph.detail")}
               value={object.a}
@@ -308,7 +307,6 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
             </p>
           )}
           <Graph
-            locale={locale}
             label={t("object.deviation_graph.title")}
             detail={t("object.deviation_graph.detail")}
             value={object.e}
@@ -316,7 +314,6 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
             format={(value) => value.toFixed(3)}
           />
           <Graph
-            locale={locale}
             label={t("object.angle_graph.title")}
             detail={t("object.angle_graph.detail")}
             value={object.i}
@@ -390,7 +387,6 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
             label={t("object.how_far.from_sun")}
             value={sunDistance}
             range={orbitRange(live)}
-            locale={locale}
           />
 
           {earthDistance !== null && (
@@ -398,7 +394,6 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
               label={t("object.how_far.from_earth")}
               value={earthDistance}
               range={earthDistanceRange(live, earth)}
-              locale={locale}
             />
           )}
         </section>

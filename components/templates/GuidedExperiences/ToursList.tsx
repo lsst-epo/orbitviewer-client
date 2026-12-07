@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState, type FunctionComponent } from "react";
-import useClientTranslation from "@/lib/i18n/client";
+import { useTranslation } from "react-i18next";
 import Icon from "@/components/atoms/Icon";
 import TourCard from "@/components/molecules/TourCard";
 import {
@@ -15,10 +15,9 @@ import {
 import styles from "./styles.module.css";
 
 const ToursList: FunctionComponent<{
-  locale: string;
   tours: Array<TourSummary>;
-}> = ({ locale, tours }) => {
-  const { t } = useClientTranslation(locale);
+}> = ({ tours }) => {
+  const { t } = useTranslation();
   const sortId = useId();
   const searchId = useId();
   const [sort, setSort] = useState(DEFAULT_SORT);

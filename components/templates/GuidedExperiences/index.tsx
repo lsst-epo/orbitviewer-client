@@ -21,7 +21,7 @@ const GuidedExperiences: FunctionComponent<{
           <p className={styles.subtitle}>{t("guides.index.subtitle")}</p>
         </div>
 
-        <ToursList locale={locale} tours={tours} />
+        <ToursList tours={tours} />
       </main>
     </div>
   );

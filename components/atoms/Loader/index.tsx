@@ -1,23 +1,18 @@
 "use client";
 
 import type { FunctionComponent } from "react";
-import useClientTranslation from "@/lib/i18n/client";
+import { useTranslation } from "react-i18next";
 import OrbitMark from "./OrbitMark";
 import styles from "./styles.module.css";
 
 export interface LoaderProps {
-  locale: string;
   /** 0-1. Renders a percentage when the source reports one. */
   progress?: number;
   message?: string;
 }
 
-const Loader: FunctionComponent<LoaderProps> = ({
-  locale,
-  progress,
-  message,
-}) => {
-  const { t } = useClientTranslation(locale);
+const Loader: FunctionComponent<LoaderProps> = ({ progress, message }) => {
+  const { t } = useTranslation();
   const percent =
     progress !== undefined && progress > 0
       ? Math.round(progress * 100)

@@ -7,7 +7,8 @@ import {
   type CSSProperties,
   type FunctionComponent,
 } from "react";
-import useClientTranslation from "@/lib/i18n/client";
+import { useLocale } from "next-intl";
+import { useTranslation } from "react-i18next";
 import { useExplorer } from "@/contexts/Explorer";
 import { useSolarData } from "@/contexts/SolarData";
 import { CATEGORY_LABELS, ALL_CATEGORIES } from "@/lib/solar/categoryLabels";
@@ -21,8 +22,9 @@ import styles from "./styles.module.css";
 /** How much of the rail one press of a chevron moves, as a fraction. */
 const PAGE_FRACTION = 0.8;
 
-const ObjectsPanel: FunctionComponent<{ locale: string }> = ({ locale }) => {
-  const { t } = useClientTranslation(locale);
+const ObjectsPanel: FunctionComponent = () => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const {
     categories,
     visibleCategories,

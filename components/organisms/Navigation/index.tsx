@@ -9,7 +9,8 @@ import {
 } from "react";
 import clsx from "clsx/lite";
 import { Link, usePathname, useRouter } from "@/lib/i18n/navigation";
-import useClientTranslation from "@/lib/i18n/client";
+import { useLocale } from "next-intl";
+import { useTranslation } from "react-i18next";
 import { languages } from "@/lib/i18n/settings";
 import Button from "@/components/atoms/Button";
 import Icon, { type IconName } from "@/components/atoms/Icon";
@@ -24,7 +25,6 @@ const OFFERED_QUALITIES: Array<SimQuality> = SIM_QUALITIES.filter(
 type Submenu = "language" | "exploration" | null;
 
 export interface NavigationProps {
-  locale: string;
   /** Omitted where there is no scene to share. */
   onShare?: () => void;
   /** Omitted where there is no scene; hides the exploration-mode item. */
@@ -33,12 +33,12 @@ export interface NavigationProps {
 }
 
 const Navigation: FunctionComponent<NavigationProps> = ({
-  locale,
   onShare,
   quality,
   onQualityChange,
 }) => {
-  const { t } = useClientTranslation(locale);
+  const { t } = useTranslation();
+  const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const menuId = useId();

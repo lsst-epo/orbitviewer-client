@@ -12,7 +12,7 @@ import {
   type TransitionEvent,
 } from "react";
 import clsx from "clsx/lite";
-import useClientTranslation from "@/lib/i18n/client";
+import { useTranslation } from "react-i18next";
 import Button from "@/components/atoms/Button";
 import styles from "./styles.module.css";
 
@@ -120,10 +120,9 @@ export const wizardDismissed = (): boolean => {
 };
 
 const Wizard: FunctionComponent<{
-  locale: string;
   onDismiss: () => void;
-}> = ({ locale, onDismiss }) => {
-  const { t } = useClientTranslation(locale);
+}> = ({ onDismiss }) => {
+  const { t } = useTranslation();
   const titleId = useId();
   const bodyId = useId();
 

@@ -9,7 +9,7 @@ import {
   type FunctionComponent,
 } from "react";
 import clsx from "clsx/lite";
-import useClientTranslation from "@/lib/i18n/client";
+import { useTranslation } from "react-i18next";
 import { useExplorer } from "@/contexts/Explorer";
 import { useSolarClock } from "@/contexts/SolarClock";
 import { useCapture } from "@/contexts/Capture";
@@ -29,13 +29,12 @@ const COPIED_RESET_MS = 3000;
 const LAYOUTS: Array<ShareLayout> = ["horizontal", "vertical", "square"];
 
 export interface ShareProps {
-  locale: string;
   open: boolean;
   onClose: () => void;
 }
 
-const Share: FunctionComponent<ShareProps> = ({ locale, open, onClose }) => {
-  const { t } = useClientTranslation(locale);
+const Share: FunctionComponent<ShareProps> = ({ open, onClose }) => {
+  const { t } = useTranslation();
   const { params } = useExplorer();
   const { dateRef } = useSolarClock();
   const { capture } = useCapture();

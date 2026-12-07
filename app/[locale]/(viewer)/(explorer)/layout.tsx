@@ -27,11 +27,7 @@ const ExplorerLayout: FunctionComponent<
     .filter((tour) => tour.featuredTour)
     .slice(0, ONBOARDING_TOURS);
 
-  return (
-    <Explorer locale={locale} featuredTours={featuredTours}>
-      {children}
-    </Explorer>
-  );
+  return <Explorer featuredTours={featuredTours}>{children}</Explorer>;
 };
 
 export default ExplorerLayout;

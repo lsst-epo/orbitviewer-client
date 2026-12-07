@@ -12,7 +12,8 @@ import { usePathname } from "@/lib/i18n/navigation";
 import { useExplorer } from "@/contexts/Explorer";
 import { useSolarData } from "@/contexts/SolarData";
 import { useBenchmark } from "@/contexts/Benchmark";
-import useClientTranslation from "@/lib/i18n/client";
+import { useLocale } from "next-intl";
+import { useTranslation } from "react-i18next";
 import Toolbar from "@/components/molecules/Toolbar";
 import Layer from "@/components/atoms/Layer";
 import Filters from "@/components/molecules/Filters";
@@ -36,13 +37,12 @@ import Chrome from "@/components/organisms/Chrome";
 import styles from "./styles.module.css";
 
 interface ExplorerProps {
-  locale: string;
   /** Featured tours for onboarding's second step. */
   featuredTours?: Array<TourSummary>;
 }
 
-const ObjectLayer: FunctionComponent<{ locale: string }> = ({ locale }) => {
-  const { t } = useClientTranslation(locale);
+const ObjectLayer: FunctionComponent = () => {
+  const { t } = useTranslation();
   const { params, closeObject } = useExplorer();
 
   return (
@@ -55,13 +55,13 @@ const ObjectLayer: FunctionComponent<{ locale: string }> = ({ locale }) => {
       closeLabel={t("core.close")}
       showClose={false}
     >
-      <ObjectDetail locale={locale} />
+      <ObjectDetail />
     </Layer>
   );
 };
 
-const ExplorerPanels: FunctionComponent<{ locale: string }> = ({ locale }) => {
-  const { t } = useClientTranslation(locale);
+const ExplorerPanels: FunctionComponent = () => {
+  const { t } = useTranslation();
   const { params, closePanel, visibleCategories } = useExplorer();
 
   const filters = useMemo(
@@ -102,9 +102,9 @@ const ExplorerPanels: FunctionComponent<{ locale: string }> = ({ locale }) => {
             side={id === "filters" ? "card" : "left"}
             showClose={id !== "objects"}
           >
-            {id === "filters" && <Filters locale={locale} />}
-            {id === "search" && <SearchPanel locale={locale} />}
-            {id === "objects" && <ObjectsPanel locale={locale} />}
+            {id === "filters" && <Filters />}
+            {id === "search" && <SearchPanel />}
+            {id === "objects" && <ObjectsPanel />}
           </Layer>
         </div>
       ))}
@@ -134,10 +134,10 @@ const useFieldFilling = (loading: boolean): boolean => {
 
 /** Dataset download state and object count. */
 const DatasetStatus: FunctionComponent<{
-  locale: string;
   selected?: string;
-}> = ({ locale, selected }) => {
-  const { t } = useClientTranslation(locale);
+}> = ({ selected }) => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const { elements, loading, error } = useSolarData();
   const filling = useFieldFilling(loading);
 
@@ -159,18 +159,17 @@ const DatasetStatus: FunctionComponent<{
 };
 
 /** Covers the scene until the dataset has downloaded. */
-const DatasetLoader: FunctionComponent<{ locale: string }> = ({ locale }) => {
+const DatasetLoader: FunctionComponent = () => {
   const { loading, progress } = useSolarData();
 
   if (!loading) return null;
 
-  return <Loader locale={locale} progress={progress} />;
+  return <Loader progress={progress} />;
 };
 
 const FirstRun: FunctionComponent<{
-  locale: string;
   tours: Array<TourSummary>;
-}> = ({ locale, tours }) => {
+}> = ({ tours }) => {
   const { quality, setQuality } = useSolarData();
   const { result } = useBenchmark();
   const [onboarding, setOnboarding] = useState(false);
@@ -191,24 +190,17 @@ const FirstRun: FunctionComponent<{
     result.quality === "low";
 
   if (onboarding) {
-    return (
-      <Onboarding
-        locale={locale}
-        tours={tours}
-        onDismiss={() => setOnboarding(false)}
-      />
-    );
+    return <Onboarding tours={tours} onDismiss={() => setOnboarding(false)} />;
   }
 
   if (wizard) {
-    return <Wizard locale={locale} onDismiss={() => setWizard(false)} />;
+    return <Wizard onDismiss={() => setWizard(false)} />;
   }
 
   if (!struggling) return null;
 
   return (
     <PerformanceModal
-      locale={locale}
       onAccept={() => {
         setQuality("low");
         setNudged(true);
@@ -219,7 +211,6 @@ const FirstRun: FunctionComponent<{
 };
 
 const Explorer: FunctionComponent<PropsWithChildren<ExplorerProps>> = ({
-  locale,
   featuredTours = [],
   children,
 }) => {
@@ -231,37 +222,36 @@ const Explorer: FunctionComponent<PropsWithChildren<ExplorerProps>> = ({
 
   return (
     <>
-      <Chrome locale={locale} tour={tour} />
+      <Chrome tour={tour} />
 
       {!tour && (
         <>
-          <FirstRun locale={locale} tours={featuredTours} />
+          <FirstRun tours={featuredTours} />
 
-          {params.panel !== "objects" && <Toolbar locale={locale} />}
-          <ExplorerPanels locale={locale} />
-          <ObjectLayer locale={locale} />
+          {params.panel !== "objects" && <Toolbar />}
+          <ExplorerPanels />
+          <ObjectLayer />
 
           <div
             className={clsx(styles.hud, params.object && styles.besideDetail)}
           >
-            <DatasetStatus locale={locale} selected={params.object} />
+            <DatasetStatus selected={params.object} />
           </div>
 
-          <TimeMachine locale={locale} />
+          <TimeMachine />
         </>
       )}
 
       {children}
 
       <MapControls
-        locale={locale}
         shifted={!tour && Boolean(params.object)}
         zoom={
           tour ? "hidden" : zoomAllowed(params, tour) ? "enabled" : "disabled"
         }
       />
 
-      <DatasetLoader locale={locale} />
+      <DatasetLoader />
     </>
   );
 };

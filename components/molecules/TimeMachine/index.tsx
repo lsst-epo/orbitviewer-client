@@ -9,7 +9,8 @@ import {
   type FunctionComponent,
 } from "react";
 import clsx from "clsx/lite";
-import useClientTranslation from "@/lib/i18n/client";
+import { useLocale } from "next-intl";
+import { useTranslation } from "react-i18next";
 import useMounted from "@/lib/hooks/useMounted";
 import { useExplorer } from "@/contexts/Explorer";
 import { useSolarClock, CLOCK_RANGE } from "@/contexts/SolarClock";
@@ -80,8 +81,9 @@ const zoneName = (
     .formatToParts(date)
     .find((part) => part.type === "timeZoneName")?.value;
 
-const TimeMachine: FunctionComponent<{ locale: string }> = ({ locale }) => {
-  const { t } = useClientTranslation(locale);
+const TimeMachine: FunctionComponent = () => {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const { params, setParams } = useExplorer();
   const {
     displayDate,

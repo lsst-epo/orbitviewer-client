@@ -1,7 +1,8 @@
 # i18n
 
 Two libraries, split by job: **i18next resolves all copy**, and **next-intl
-does locale routing only**. That split matches Skyviewer's and is why the
+does locale routing, and supplies the route's locale to client components**.
+That split matches Skyviewer's and is why the
 next-intl provider is given an empty message catalogue — left to itself it
 tries to load its own and fails.
 
@@ -30,6 +31,18 @@ paints.
 
 Not visible on a hard load, so test a locale change with the language menu or
 the splash links rather than by typing the other URL.
+
+## Client components don't take a locale
+
+As in Skyviewer, a client component calls `useTranslation()` from
+`react-i18next` with no arguments. The root provider has already set the
+instance's language, so passing the locale down the tree adds nothing. Where a
+component needs the locale for something other than copy, such as
+`toLocaleString` or `Intl.DateTimeFormat`, it reads it with next-intl's
+`useLocale()`.
+
+Server components are the exception: they still take `locale` and pass it to
+`serverTranslation`, because there is no shared instance to read it from.
 
 ## The loader map is explicit, and has to be
 

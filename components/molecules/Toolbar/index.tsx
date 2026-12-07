@@ -3,7 +3,7 @@
 import type { FunctionComponent } from "react";
 import clsx from "clsx/lite";
 import { Link } from "@/lib/i18n/navigation";
-import useClientTranslation from "@/lib/i18n/client";
+import { useTranslation } from "react-i18next";
 import Icon, { type IconName } from "@/components/atoms/Icon";
 import { useExplorer } from "@/contexts/Explorer";
 import type { ExplorerPanel } from "@/lib/explorer/searchParams";
@@ -21,12 +21,8 @@ const PANEL_ITEMS: Array<PanelItem> = [
   { panel: "search", icon: "search", labelKey: "toolbar.search" },
 ];
 
-export interface ToolbarProps {
-  locale: string;
-}
-
-const Toolbar: FunctionComponent<ToolbarProps> = ({ locale }) => {
-  const { t } = useClientTranslation(locale);
+const Toolbar: FunctionComponent = () => {
+  const { t } = useTranslation();
   const { params, togglePanel } = useExplorer();
 
   return (

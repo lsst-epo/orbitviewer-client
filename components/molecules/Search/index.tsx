@@ -2,7 +2,7 @@
 
 import { useId, type FunctionComponent } from "react";
 import Button from "@rubin-epo/epo-react-lib/Button";
-import useClientTranslation from "@/lib/i18n/client";
+import { useTranslation } from "react-i18next";
 import { useExplorer } from "@/contexts/Explorer";
 import { useSearch, MIN_QUERY_LENGTH } from "@/contexts/Search";
 import { categoryColorMap } from "@/lib/solar/categoryColors";
@@ -14,9 +14,8 @@ const ResultList: FunctionComponent<{
   categoryColors: Map<string, string>;
   onSelect: (id: string) => void;
   labelledBy: string;
-  locale: string;
-}> = ({ results, categoryColors, onSelect, labelledBy, locale }) => {
-  const { t } = useClientTranslation(locale);
+}> = ({ results, categoryColors, onSelect, labelledBy }) => {
+  const { t } = useTranslation();
 
   return (
     <ul className={styles.results} aria-labelledby={labelledBy}>
@@ -56,8 +55,8 @@ const ResultList: FunctionComponent<{
   );
 };
 
-const Search: FunctionComponent<{ locale: string }> = ({ locale }) => {
-  const { t } = useClientTranslation(locale);
+const Search: FunctionComponent = () => {
+  const { t } = useTranslation();
   const { openObject, categories } = useExplorer();
   const {
     query,
@@ -130,7 +129,6 @@ const Search: FunctionComponent<{ locale: string }> = ({ locale }) => {
           categoryColors={categoryColors}
           onSelect={openObject}
           labelledBy={resultsId}
-          locale={locale}
         />
       )}
 
