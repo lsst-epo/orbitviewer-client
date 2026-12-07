@@ -45,7 +45,7 @@ They appear below the field as you type, so the status line is wired up with
 A result shows its semi-major axis, except on an unbound orbit, where it
 shows perihelion instead. `a = q/(1-e)` flips sign past `e = 1`, so for the
 210 hyperbolic objects in the low tier it is a negative number and not a
-distance at all — the panel printed `-2765.49 AU` until this was fixed.
+distance at all.
 
 `ObjectDetail` makes exactly the same substitution, for the same reason, and
 the two should stay in step.

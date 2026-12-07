@@ -335,21 +335,23 @@ const ObjectDetail: FunctionComponent = () => {
             <OrbitalElement
               symbol="ω"
               label={t("object.orbital_elements.periapsis.aria")}
-              value={object.w.toFixed(2)}
+              value={`${object.w.toFixed(2)}°`}
               description={t("object.orbital_elements.periapsis.tooltip")}
               infoLabel={t("object.orbital_elements.info")}
             />
             <OrbitalElement
               symbol="Ω"
               label={t("object.orbital_elements.longitude.aria")}
-              value={object.N.toFixed(2)}
+              value={`${object.N.toFixed(2)}°`}
               description={t("object.orbital_elements.longitude.tooltip")}
               infoLabel={t("object.orbital_elements.info")}
             />
             <OrbitalElement
               symbol="v"
               label={t("object.orbital_elements.anomaly.aria")}
-              value={live ? meanAnomalyAt(live, displayDate).toFixed(2) : ""}
+              value={
+                live ? `${meanAnomalyAt(live, displayDate).toFixed(2)}°` : ""
+              }
               description={t("object.orbital_elements.anomaly.tooltip")}
               infoLabel={t("object.orbital_elements.info")}
             />
