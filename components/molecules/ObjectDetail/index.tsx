@@ -77,9 +77,17 @@ const DistanceToday: FunctionComponent<{
   label: string;
   value: number;
   range: Range | null;
-}> = ({ label, value, range }) =>
+  locale: string;
+}> = ({ label, value, range, locale }) =>
   range ? (
-    <Graph label={label} value={value} range={range} format={AU} />
+    <Graph
+      locale={locale}
+      label={label}
+      value={value}
+      range={range}
+      format={AU}
+      showGraphScaleLabels
+    />
   ) : (
     <p className={styles.value}>
       <span className={styles.primary}>{label}</span>
@@ -284,6 +292,7 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
               a distance and cannot be compared against one. */}
           {object.e < 1 ? (
             <Graph
+              locale={locale}
               label={t("object.sun_graph.title")}
               detail={t("object.sun_graph.detail")}
               value={object.a}
@@ -299,6 +308,7 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
             </p>
           )}
           <Graph
+            locale={locale}
             label={t("object.deviation_graph.title")}
             detail={t("object.deviation_graph.detail")}
             value={object.e}
@@ -306,6 +316,7 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
             format={(value) => value.toFixed(3)}
           />
           <Graph
+            locale={locale}
             label={t("object.angle_graph.title")}
             detail={t("object.angle_graph.detail")}
             value={object.i}
@@ -379,6 +390,7 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
             label={t("object.how_far.from_sun")}
             value={sunDistance}
             range={orbitRange(live)}
+            locale={locale}
           />
 
           {earthDistance !== null && (
@@ -386,6 +398,7 @@ const ObjectDetail: FunctionComponent<{ locale: string }> = ({ locale }) => {
               label={t("object.how_far.from_earth")}
               value={earthDistance}
               range={earthDistanceRange(live, earth)}
+              locale={locale}
             />
           )}
         </section>

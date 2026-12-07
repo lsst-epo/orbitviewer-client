@@ -114,7 +114,9 @@
     "how_far": {
       "title": "How far is it today?",
       "from_sun": "From the Sun",
-      "from_earth": "From the Earth"
+      "from_earth": "From the Earth",
+      "closest": "Its closest point",
+      "farthest": "Its farthest point"
     },
     "sun_graph": {
       "title": "Average distance from the Sun",

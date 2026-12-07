@@ -250,6 +250,24 @@
   color: var(--color-grey-300);
 }
 
+/* Captioned ends are read as text, so they take the header's colour. */
+.graphScaleCaptioned {
+  color: var(--color-text-low);
+}
+
+.graphScaleEnd {
+  display: flex;
+  flex-direction: column;
+}
+
+.graphScaleEnd:last-child {
+  align-items: flex-end;
+}
+
+.graphScaleLabel {
+  font-style: italic;
+}
+
 .elements {
   display: flex;
   flex-wrap: wrap;
