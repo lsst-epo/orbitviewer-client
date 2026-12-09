@@ -22,6 +22,12 @@ export interface OrbitElements {
   fulldesignation: string;
 }
 
+/**
+ * Server-side fetch sends no Origin of its own, and the Hasura proxy checks it
+ * against an allow-list, so present the site's public origin.
+ */
+const siteOrigin = new URL(env.ROOT_DOMAIN).origin;
+
 interface HasuraResponse<T> {
   data?: T;
   errors?: Array<{ message: string }>;
@@ -37,6 +43,7 @@ async function hasuraQuery<T>(
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
+      Origin: siteOrigin,
     },
     body: JSON.stringify({ query, variables }),
     ...fetchOptions,
@@ -164,6 +171,7 @@ export async function getClassificationRanges(): Promise<
   Array<ClassificationRange>
 > {
   const response = await fetch(`${env.HASURA_URL}/classification_ranges`, {
+    headers: { Origin: siteOrigin },
     next: { revalidate: 3600 },
   });
 
